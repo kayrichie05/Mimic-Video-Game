@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Echo Chronicles · Sound Dungeon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #0a0a0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .game-wrapper {
+            background: #11111a;
+            padding: 20px 24px 24px 24px;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 0 80px rgba(20, 40, 80, 0.2);
+            border: 1px solid #2a2a3a;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px 14px 4px;
+            color: #aab;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+        .game-header h1 {
+            font-size: 18px;
+            font-weight: 400;
+            background: linear-gradient(135deg, #7af, #4af);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(70, 150, 255, 0.2);
+        }
+        .game-header .stats {
+            display: flex;
+            gap: 22px;
+            font-size: 14px;
+            background: #181825;
+            padding: 6px 18px;
+            border-radius: 40px;
+            border: 1px solid #2a2a40;
+        }
+        .game-header .stats span {
+            color: #889;
+        }
+        .game-header .stats .val {
+            color: #dde;
+            font-weight: 500;
+        }
+        .game-header .stats .val.frag {
+            color: #7df;
+        }
+        canvas {
+            display: block;
+            width: 720px;
+            height: 720px;
+            border-radius: 16px;
+            background: #0d0d16;
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(30, 60, 120, 0.15);
+            image-rendering: pixelated;
+            cursor: none;
+        }
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .controls {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            color: #667;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+        .controls kbd {
+            background: #1a1a2a;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #bbc;
+            border: 1px solid #2e2e44;
+            font-family: inherit;
+        }
+        .freq-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #14141f;
+            padding: 5px 16px 5px 14px;
+            border-radius: 40px;
+            border: 1px solid #25253a;
+        }
+        .freq-bar .label {
+            color: #667;
+            font-size: 11px;
+            margin-right: 2px;
+        }
+        .freq-btn {
+            width: 38px;
+            height: 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #fff;
+            opacity: 0.35;
+            background: #1a1a2e;
+            border: 1px solid #2a2a44;
+            letter-spacing: 0.5px;
+        }
+        .freq-btn.active {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 0 24px rgba(100, 200, 255, 0.25);
+        }
+        .freq-btn.f1.active {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            opacity: 1;
+        }
+        .freq-btn.f2.active {
+            background: #4ecdc4;
+            border-color: #4ecdc4;
+            opacity: 1;
+        }
+        .freq-btn.f3.active {
+            background: #ffd93d;
+            border-color: #ffd93d;
+            opacity: 1;
+        }
+        .freq-btn.f1 {
+            color: #ff6b6b;
+        }
+        .freq-btn.f2 {
+            color: #4ecdc4;
+        }
+        .freq-btn.f3 {
+            color: #ffd93d;
+        }
+        .freq-btn:disabled {
+            opacity: 0.15;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .freq-btn:not(:disabled):hover {
+            transform: scale(1.08);
+            opacity: 0.8;
+        }
+        .freq-btn:not(:disabled):active {
+            transform: scale(0.92);
+        }
+        #message {
+            color: #8899bb;
+            font-size: 13px;
+            padding: 4px 10px;
+            min-width: 120px;
+            text-align: right;
+            background: #12121e;
+            border-radius: 20px;
+            border: 1px solid #1e1e32;
+            padding: 6px 16px;
+            font-weight: 300;
+        }
+        #message.win {
+            color: #7df;
+            border-color: #4af;
+            box-shadow: 0 0 20px rgba(70, 150, 255, 0.15);
+        }
+        #message.lose {
+            color: #f66;
+            border-color: #f44;
+            box-shadow: 0 0 20px rgba(255, 60, 60, 0.15);
+        }
+        @media (max-width: 800px) {
+            .game-wrapper {
+                padding: 12px;
+                border-radius: 16px;
+            }
+            canvas {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1/1;
+            }
+            .game-footer {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            #message {
+                text-align: center;
+            }
+            .game-header {
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- Header -->
+        <div class="game-header">
+            <h1>⬡ ECHO CHRONICLES</h1>
+            <div class="stats">
+                <span>🗡️ <span class="val" id="fragCount">0</span> / <span id="totalFrag">6</span></span>
+                <span>🔊 <span class="val" id="pingCount">0</span></span>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <canvas id="gameCanvas" width="720" height="720"></canvas>
+
+        <!-- Footer -->
+        <div class="game-footer">
+            <div class="controls">
+                <kbd>W A S D</kbd> move &nbsp;·&nbsp; <kbd>␣</kbd> ping
+            </div>
+
+            <div class="freq-bar">
+                <span class="label">🎵</span>
+                <button class="freq-btn f1" id="freq1" disabled>1</button>
+                <button class="freq-btn f2" id="freq2" disabled>2</button>
+                <button class="freq-btn f3" id="freq3" disabled>3</button>
+            </div>
+
+            <div id="message">⟡ ping to see</div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  ECHO CHRONICLES – Full Game
+        //  Blind deep‑sea explorer · echolocation · frequency mimicry
+        // ============================================================
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 720,
+            H = 720;
+
+        // ---- DOM refs ----
+        const fragCountEl = document.getElementById('fragCount');
+        const totalFragEl = document.getElementById('totalFrag');
+        const pingCountEl = document.getElementById('pingCount');
+        const msgEl = document.getElementById('message');
+        const freqBtns = [
+            document.getElementById('freq1'),
+            document.getElementById('freq2'),
+            document.getElementById('freq3'),
+        ];
+
+        // ---- constants ----
+        const COLS = 24;
+        const ROWS = 24;
+        const CELL = W / COLS; // 30px
+
+        // ---- map ----
+        // 0 = floor, 1 = wall, 2 = player start, 3 = enemy start, 4 = fragment, 5 = exit
+        let map = [];
+        let revealed = []; // boolean grid (fog of war)
+
+        // ---- game state ----
+        let player = { x: 0, y: 0, px: 0, py: 0 }; // grid & pixel coords
+        let enemies = [];
+        let fragments = [];
+        let exitPos = null;
+        let collectedFragments = 0;
+        let totalFragments = 6;
+        let pingCount = 0;
+        let gameOver = false;
+        let gameWon = false;
+        let frameId = null;
+
+        // ---- ping system ----
+        let pingActive = false;
+        let pingRadius = 0;
+        const PING_MAX_RADIUS = 9; // cells
+        const PING_SPEED = 0.35; // cells per frame
+
+        // ---- frequency system ----
+        // 3 frequencies: 0=low (red), 1=mid (teal), 2=high (gold)
+        let unlockedFreq = [false, false, false];
+        let freqCooldown = [0, 0, 0];
+        const FREQ_COOLDOWN_MAX = 40; // frames
+        let activeFreqPulse = -1;
+        let freqPulseTimer = 0;
+
+        // ---- enemy types ----
+        const ENEMY_TYPES = [
+            { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.6 },
+            { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.7 },
+            { name: 'Growler', color: '#ffd93d', freq: 2, speed: 0.5 },
+        ];
+
+        // ============================================================
+        //  MAP GENERATION
+        // ============================================================
+        function generateMap() {
+            map = [];
+            revealed = [];
+            for (let r = 0; r < ROWS; r++) {
+                map[r] = [];
+                revealed[r] = [];
+                for (let c = 0; c < COLS; c++) {
+                    map[r][c] = 1;
+                    revealed[r][c] = false;
+                }
+            }
+
+            // ---- rooms ----
+            const rooms = [];
+            const roomAttempts = 30;
+            const minRoomSize = 3;
+            const maxRoomSize = 5;
+
+            for (let i = 0; i < roomAttempts; i++) {
+                const w = minRoomSize + Math.floor(Math.random() * (maxRoomSize - minRoomSize + 1));
+                const h = minRoomSize + Math.floor(Math.random() * (maxRoomSize - minRoomSize + 1));
+                const x = 1 + Math.floor(Math.random() * (COLS - w - 2));
+                const y = 1 + Math.floor(Math.random() * (ROWS - h - 2));
+                const room = { x, y, w, h };
+                let overlap = false;
+                for (const other of rooms) {
+                    if (x < other.x + other.w + 1 && x + w + 1 > other.x &&
+                        y < other.y + other.h + 1 && y + h + 1 > other.y) {
+                        overlap = true;
+                        break;
+                    }
+                }
+                if (!overlap) {
+                    rooms.push(room);
+                    for (let ry = y; ry < y + h; ry++) {
+                        for (let rx = x; rx < x + w; rx++) {
+                            map[ry][rx] = 0;
+                        }
+                    }
+                }
+            }
+
+            // ensure at least 3 rooms
+            while (rooms.length < 4) {
+                const w = 3 + Math.floor(Math.random() * 3);
+                const h = 3 + Math.floor(Math.random() * 3);
+                const x = 1 + Math.floor(Math.random() * (COLS - w - 2));
+                const y = 1 + Math.floor(Math.random() * (ROWS - h - 2));
+                let overlap = false;
+                for (const other of rooms) {
+                    if (x < other.x + other.w + 1 && x + w + 1 > other.x &&
+                        y < other.y + other.h + 1 && y + h + 1 > other.y) {
+                        overlap = true;
+                        break;
+                    }
+                }
+                if (!overlap) {
+                    rooms.push({ x, y, w, h });
+                    for (let ry = y; ry < y + h; ry++) {
+                        for (let rx = x; rx < x + w; rx++) {
+                            map[ry][rx] = 0;
+                        }
+                    }
+                }
+            }
+
+            // ---- corridors (connect rooms in order) ----
+            for (let i = 0; i < rooms.length - 1; i++) {
+                const a = rooms[i];
+                const b = rooms[i + 1];
+                const ax = Math.floor(a.x + a.w / 2);
+                const ay = Math.floor(a.y + a.h / 2);
+                const bx = Math.floor(b.x + b.w / 2);
+                const by = Math.floor(b.y + b.h / 2);
+                // L-shaped corridor
+                if (Math.random() < 0.5) {
+                    // horizontal then vertical
+                    for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) {
+                        if (ay >= 0 && ay < ROWS && x >= 0 && x < COLS) map[ay][x] = 0;
+                    }
+                    for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) {
+                        if (y >= 0 && y < ROWS && bx >= 0 && bx < COLS) map[y][bx] = 0;
+                    }
+                } else {
+                    // vertical then horizontal
+                    for (let y = Math.min(ay, by); y <= Math.max(ay, by); y++) {
+                        if (y >= 0 && y < ROWS && ax >= 0 && ax < COLS) map[y][ax] = 0;
+                    }
+                    for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) {
+                        if (by >= 0 && by < ROWS && x >= 0 && x < COLS) map[by][x] = 0;
+                    }
+                }
+            }
+
+            // ---- place player in first room ----
+            const firstRoom = rooms[0];
+            const px = firstRoom.x + Math.floor(firstRoom.w / 2);
+            const py = firstRoom.y + Math.floor(firstRoom.h / 2);
+            player.x = px;
+            player.y = py;
+            player.px = px * CELL + CELL / 2;
+            player.py = py * CELL + CELL / 2;
+
+            // ---- place enemies in other rooms ----
+            enemies = [];
+            const enemyRooms = rooms.slice(1);
+            // shuffle enemyRooms
+            for (let i = enemyRooms.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [enemyRooms[i], enemyRooms[j]] = [enemyRooms[j], enemyRooms[i]];
+            }
+            const numEnemies = Math.min(4, enemyRooms.length);
+            for (let i = 0; i < numEnemies; i++) {
+                const room = enemyRooms[i];
+                const ex = room.x + 1 + Math.floor(Math.random() * (room.w - 2));
+                const ey = room.y + 1 + Math.floor(Math.random() * (room.h - 2));
+                const typeIdx = i % ENEMY_TYPES.length;
+                const type = ENEMY_TYPES[typeIdx];
+                enemies.push({
+                    x: ex,
+                    y: ey,
+                    px: ex * CELL + CELL / 2,
+                    py: ey * CELL + CELL / 2,
+                    type: type,
+                    typeIdx: typeIdx,
+                    state: 'patrol', // 'patrol' | 'chase' | 'confused'
+                    targetX: ex,
+                    targetY: ey,
+                    timer: 0,
+                    confusedTimer: 0,
+                    speed: type.speed + (Math.random() - 0.5) * 0.2,
+                });
+                // mark enemy position on map as floor
+                map[ey][ex] = 0;
+            }
+
+            // ---- place fragments ----
+            fragments = [];
+            const fragRooms = rooms.slice(2);
+            for (let i = 0; i < Math.min(totalFragments, fragRooms.length); i++) {
+                const room = fragRooms[i];
+                const fx = room.x + 1 + Math.floor(Math.random() * (room.w - 2));
+                const fy = room.y + 1 + Math.floor(Math.random() * (room.h - 2));
+                // freq type: 0,1,2 cycling
+                const freqType = i % 3;
+                fragments.push({
+                    x: fx,
+                    y: fy,
+                    freq: freqType,
+                    collected: false,
+                    px: fx * CELL + CELL / 2,
+                    py: fy * CELL + CELL / 2,
+                });
+                map[fy][fx] = 0;
+            }
+            totalFragments = fragments.length;
+            totalFragEl.textContent = totalFragments;
+
+            // ---- place exit in last room ----
+            const lastRoom = rooms[rooms.length - 1];
+            const exitX = lastRoom.x + Math.floor(lastRoom.w / 2);
+            const exitY = lastRoom.y + Math.floor(lastRoom.h / 2);
+            exitPos = { x: exitX, y: exitY };
+            map[exitY][exitX] = 5;
+
+            // ---- reveal player start area ----
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const nx = player.x + dx;
+                    const ny = player.y + dy;
+                    if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+                        revealed[ny][nx] = true;
+                    }
+                }
+            }
+        }
+
+        // ============================================================
+        //  HELPERS
+        // ============================================================
+        function dist(x1, y1, x2, y2) {
+            return Math.hypot(x2 - x1, y2 - y1);
+        }
+
+        function cellToPixel(cx, cy) {
+            return { px: cx * CELL + CELL / 2, py: cy * CELL + CELL / 2 };
+        }
+
+        function isWalkable(col, row) {
+            if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
+            return map[row][col] !== 1;
+        }
+
+        function isWalkablePixel(px, py) {
+            const col = Math.floor(px / CELL);
+            const row = Math.floor(py / CELL);
+            return isWalkable(col, row);
+        }
+
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+        // ============================================================
+        //  PING
+        // ============================================================
+        function triggerPing() {
+            if (gameOver || gameWon) return;
+            if (pingActive) return;
+            pingActive = true;
+            pingRadius = 0;
+            pingCount++;
+            pingCountEl.textContent = pingCount;
+
+            // reveal map in radius
+            const cx = player.x;
+            const cy = player.y;
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (dist(cx, cy, c, r) < PING_MAX_RADIUS + 1) {
+                        revealed[r][c] = true;
+                    }
+                }
+            }
+
+            // attract enemies
+            for (const enemy of enemies) {
+                if (enemy.state === 'confused') continue;
+                const d = dist(player.x, player.y, enemy.x, enemy.y);
+                if (d < PING_MAX_RADIUS + 2) {
+                    enemy.state = 'chase';
+                    enemy.targetX = player.x;
+                    enemy.targetY = player.y;
+                }
+            }
+
+            setMessage('⟡ ping sent …', '');
+        }
+
+        function updatePing() {
+            if (!pingActive) return;
+            pingRadius += PING_SPEED;
+            if (pingRadius >= PING_MAX_RADIUS) {
+                pingActive = false;
+                pingRadius = 0;
+            }
+        }
+
+        // ============================================================
+        //  FREQUENCY SYSTEM
+        // ============================================================
+        function useFrequency(freqIdx) {
+            if (gameOver || gameWon) return;
+            if (!unlockedFreq[freqIdx]) return;
+            if (freqCooldown[freqIdx] > 0) return;
+
+            // emit frequency pulse
+            activeFreqPulse = freqIdx;
+            freqPulseTimer = 20;
+            freqCooldown[freqIdx] = FREQ_COOLDOWN_MAX;
+
+            // affect enemies
+            const freqColor = ['#ff6b6b', '#4ecdc4', '#ffd93d'][freqIdx];
+            let affected = false;
+            for (const enemy of enemies) {
+                const d = dist(player.x, player.y, enemy.x, enemy.y);
+                if (d < 5) {
+                    if (enemy.type.freq === freqIdx) {
+                        // MATCH! confuse enemy
+                        enemy.state = 'confused';
+                        enemy.confusedTimer = 120; // 2 seconds
+                        affected = true;
+                        setMessage(`🎵 matched ${enemy.type.name}! confused`, '');
+                    } else {
+                        // wrong frequency – enemy gets agitated (chase faster)
+                        if (enemy.state !== 'confused') {
+                            enemy.state = 'chase';
+                            enemy.targetX = player.x;
+                            enemy.targetY = player.y;
+                            enemy.speed = enemy.type.speed * 1.4;
+                            setTimeout(() => {
+                                enemy.speed = enemy.type.speed + (Math.random() - 0.5) * 0.2;
+                            }, 500);
+                            setMessage(`⚠️ wrong freq — enemies agitated!`, '');
+                        }
+                    }
+                }
+            }
+            if (!affected) {
+                setMessage(`🎵 frequency ${freqIdx+1} emitted`, '');
+            }
+
+            // visual feedback
+            const btn = freqBtns[freqIdx];
+            btn.classList.add('active');
+            setTimeout(() => btn.classList.remove('active'), 300);
+        }
+
+        function updateFrequencies() {
+            for (let i = 0; i < 3; i++) {
+                if (freqCooldown[i] > 0) freqCooldown[i]--;
+                const btn = freqBtns[i];
+                if (unlockedFreq[i] && freqCooldown[i] === 0) {
+                    btn.disabled = false;
+                } else {
+                    btn.disabled = true;
+                }
+            }
+            if (freqPulseTimer > 0) freqPulseTimer--;
+            else activeFreqPulse = -1;
+        }
+
+        // ============================================================
+        //  ENEMY AI
+        // ============================================================
+        function updateEnemies() {
+            for (const enemy of enemies) {
+                if (enemy.state === 'confused') {
+                    enemy.confusedTimer--;
+                    if (enemy.confusedTimer <= 0) {
+                        enemy.state = 'patrol';
+                        enemy.targetX = enemy.x + (Math.random() - 0.5) * 4;
+                        enemy.targetY = enemy.y + (Math.random() - 0.5) * 4;
+                        clampTarget(enemy);
+                    }
+                    continue;
+                }
+
+                // move toward target
+                const dx = enemy.targetX - enemy.x;
+                const dy = enemy.targetY - enemy.y;
+                const d = Math.hypot(dx, dy);
+
+                if (d > 0.15) {
+                    const step = Math.min(enemy.speed * 0.04, d);
+                    enemy.x += (dx / d) * step;
+                    enemy.y += (dy / d) * step;
+                    enemy.px = enemy.x * CELL + CELL / 2;
+                    enemy.py = enemy.y * CELL + CELL / 2;
+                } else {
+                    // reached target
+                    if (enemy.state === 'chase') {
+                        enemy.state = 'patrol';
+                        enemy.targetX = enemy.x + (Math.random() - 0.5) * 5;
+                        enemy.targetY = enemy.y + (Math.random() - 0.5) * 5;
+                        clampTarget(enemy);
+                    } else {
+                        enemy.targetX = enemy.x + (Math.random() - 0.5) * 4;
+                        enemy.targetY = enemy.y + (Math.random() - 0.5) * 4;
+                        clampTarget(enemy);
+                    }
+                }
+
+                // if chasing and player is far, revert to patrol
+                if (enemy.state === 'chase') {
+                    const dPlayer = dist(enemy.x, enemy.y, player.x, player.y);
+                    if (dPlayer > PING_MAX_RADIUS + 2) {
+                        enemy.state = 'patrol';
+                        enemy.targetX = enemy.x + (Math.random() - 0.5) * 4;
+                        enemy.targetY = enemy.y + (Math.random() - 0.5) * 4;
+                        clampTarget(enemy);
+                    }
+                }
+
+                // enemy-player collision
+                if (!gameOver && !gameWon) {
+                    const dPlayer = dist(enemy.x, enemy.y, player.x, player.y);
+                    if (dPlayer < 0.6) {
+                        gameOver = true;
+                        setMessage('💀 The depths claim you…', 'lose');
+                        return;
+                    }
+                }
+
+                // keep in bounds
+                enemy.x = clamp(enemy.x, 0.5, COLS - 0.5);
+                enemy.y = clamp(enemy.y, 0.5, ROWS - 0.5);
+                enemy.px = enemy.x * CELL + CELL / 2;
+                enemy.py = enemy.y * CELL + CELL / 2;
+            }
+        }
+
+        function clampTarget(enemy) {
+            enemy.targetX = clamp(enemy.targetX, 0.5, COLS - 0.5);
+            enemy.targetY = clamp(enemy.targetY, 0.5, ROWS - 0.5);
+            // make sure target is walkable
+            const cx = Math.floor(enemy.targetX);
+            const cy = Math.floor(enemy.targetY);
+            if (!isWalkable(cx, cy)) {
+                enemy.targetX = enemy.x + (Math.random() - 0.5) * 3;
+                enemy.targetY = enemy.y + (Math.random() - 0.5) * 3;
+                clampTarget(enemy);
+            }
+        }
+
+        // ============================================================
+        //  PLAYER
+        // ============================================================
+        function movePlayer(dx, dy) {
+            if (gameOver || gameWon) return;
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+            if (isWalkable(Math.round(newX), Math.round(newY))) {
+                player.x = newX;
+                player.y = newY;
+                player.px = player.x * CELL + CELL / 2;
+                player.py = player.y * CELL + CELL / 2;
+
+                // check fragment collection
+                for (const frag of fragments) {
+                    if (!frag.collected) {
+                        if (dist(player.x, player.y, frag.x, frag.y) < 0.8) {
+                            frag.collected = true;
+                            collectedFragments++;
+                            fragCountEl.textContent = collectedFragments;
+                            unlockedFreq[frag.freq] = true;
+                            const freqNames = ['Low', 'Mid', 'High'];
+                            setMessage(`🎶 collected ${freqNames[frag.freq]} frequency!`, '');
+                            // check win
+                            if (collectedFragments >= totalFragments) {
+                                gameWon = true;
+                                setMessage('🌟 All fragments gathered! Find the exit!', 'win');
+                            }
+                        }
+                    }
+                }
+
+                // check exit
+                if (exitPos && collectedFragments >= totalFragments) {
+                    if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
+                        gameWon = true;
+                        setMessage('🏆 ESCAPED! The ruins release you.', 'win');
+                    }
+                }
+            }
+        }
+
+        // ============================================================
+        //  RENDER
+        // ============================================================
+        function render() {
+            ctx.clearRect(0, 0, W, H);
+
+            // ---- draw map (fog of war) ----
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const x = c * CELL,
+                        y = r * CELL;
+                    const isRevealed = revealed[r][c];
+
+                    if (!isRevealed) {
+                        // completely dark
+                        ctx.fillStyle = '#0a0a12';
+                        ctx.fillRect(x, y, CELL, CELL);
+                        continue;
+                    }
+
+                    const val = map[r][c];
+                    if (val === 1) {
+                        // wall – subtle glow
+                        ctx.fillStyle = '#1a1a2e';
+                        ctx.fillRect(x, y, CELL, CELL);
+                        ctx.fillStyle = '#2a2a44';
+                        ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+                        // edge highlights
+                        ctx.fillStyle = '#3a3a5a';
+                        if (r > 0 && map[r - 1][c] === 0) ctx.fillRect(x, y, CELL, 1.5);
+                        if (r < ROWS - 1 && map[r + 1][c] === 0) ctx.fillRect(x, y + CELL - 1.5, CELL, 1.5);
+                        if (c > 0 && map[r][c - 1] === 0) ctx.fillRect(x, y, 1.5, CELL);
+                        if (c < COLS - 1 && map[r][c + 1] === 0) ctx.fillRect(x + CELL - 1.5, y, 1.5, CELL);
+                    } else if (val === 5) {
+                        // exit – only show if all fragments collected
+                        if (collectedFragments >= totalFragments) {
+                            const pulse = 0.7 + 0.3 * Math.sin(Date.now() / 300);
+                            ctx.fillStyle = `rgba(60, 200, 255, ${0.15 * pulse})`;
+                            ctx.fillRect(x, y, CELL, CELL);
+                            ctx.fillStyle = `rgba(60, 200, 255, ${0.4 * pulse})`;
+                            ctx.font = `${CELL * 0.6}px "Segoe UI", sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('⬡', x + CELL / 2, y + CELL / 2 + 2);
+                            // glow ring
+                            ctx.strokeStyle = `rgba(60, 200, 255, ${0.3 * pulse})`;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(x + CELL / 2, y + CELL / 2, CELL * 0.35, 0, Math.PI * 2);
+                            ctx.stroke();
+                        } else {
+                            // dark, but with a faint hint
+                            ctx.fillStyle = '#0d0d18';
+                            ctx.fillRect(x, y, CELL, CELL);
+                        }
+                    } else {
+                        // floor
+                        ctx.fillStyle = '#10101e';
+                        ctx.fillRect(x, y, CELL, CELL);
+                        // subtle grid
+                        ctx.fillStyle = '#161628';
+                        ctx.fillRect(x, y, CELL, 0.5);
+                        ctx.fillRect(x, y, 0.5, CELL);
+                    }
+                }
+            }
+
+            // ---- draw fragments ----
+            for (const frag of fragments) {
+                if (frag.collected) continue;
+                const x = frag.px,
+                    y = frag.py;
+                const colors = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
+                const color = colors[frag.freq];
+                const pulse = 0.8 + 0.2 * Math.sin(Date.now() / 400 + frag.x);
+                const radius = CELL * 0.28 * pulse;
+                // glow
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 2);
+                grad.addColorStop(0, color + '80');
+                grad.addColorStop(1, color + '00');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(x, y, radius * 2, 0, Math.PI * 2);
+                ctx.fill();
+                // orb
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                // inner highlight
+                ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                ctx.beginPath();
+                ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // ---- draw enemies ----
+            for (const enemy of enemies) {
+                const x = enemy.px,
+                    y = enemy.py;
+                const color = enemy.type.color;
+                const isConfused = enemy.state === 'confused';
+
+                // aura
+                const auraColor = isConfused ? '#8888ff' : color;
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 0.8);
+                grad.addColorStop(0, auraColor + '30');
+                grad.addColorStop(1, auraColor + '00');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(x, y, CELL * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // body
+                ctx.shadowColor = color;
+                ctx.shadowBlur = isConfused ? 10 : 20;
+                ctx.fillStyle = isConfused ? '#8888cc' : color;
+                ctx.beginPath();
+                ctx.arc(x, y, CELL * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // eyes
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(x - CELL * 0.12, y - CELL * 0.05, CELL * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + CELL * 0.12, y - CELL * 0.05, CELL * 0.08, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#111';
+                ctx.beginPath();
+                const lookX = enemy.state === 'chase' ? 0.06 : 0;
+                const lookY = enemy.state === 'chase' ? 0.06 : 0;
+                ctx.arc(x - CELL * 0.12 + lookX * CELL, y - CELL * 0.05 + lookY * CELL, CELL * 0.04, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + CELL * 0.12 + lookX * CELL, y - CELL * 0.05 + lookY * CELL, CELL * 0.04, 0, Math.PI * 2);
+                ctx.fill();
+
+                // confused indicator
+                if (isConfused) {
+                    ctx.fillStyle = '#8888ff';
+                    ctx.font = `${CELL * 0.4}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('✧', x, y - CELL * 0.65);
+                }
+
+                // type label (tiny)
+                ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                ctx.font = `${CELL * 0.2}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(enemy.type.name.substring(0, 3), x, y + CELL * 0.5);
+            }
+
+            // ---- draw player ----
+            const px = player.px,
+                py = player.py;
+            // glow
+            const pGrad = ctx.createRadialGradient(px, py, 0, px, py, CELL * 0.9);
+            pGrad.addColorStop(0, '#4af4');
+            pGrad.addColorStop(1, '#4af0');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(px, py, CELL * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // body
+            ctx.shadowColor = '#4af';
+            ctx.shadowBlur = 30;
+            ctx.fillStyle = '#6af';
+            ctx.beginPath();
+            ctx.arc(px, py, CELL * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // inner glow
+            ctx.fillStyle = 'rgba(180, 230, 255, 0.4)';
+            ctx.beginPath();
+            ctx.arc(px - CELL * 0.08, py - CELL * 0.08, CELL * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // "eye" / light
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath();
+            ctx.arc(px + CELL * 0.08, py - CELL * 0.05, CELL * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ---- draw ping wave ----
+            if (pingActive) {
+                const radius = pingRadius * CELL;
+                ctx.strokeStyle = `rgba(100, 200, 255, ${0.5 * (1 - pingRadius / PING_MAX_RADIUS)})`;
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#4af';
+                ctx.shadowBlur = 30;
+                ctx.beginPath();
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                // inner ring
+                ctx.strokeStyle = `rgba(100, 200, 255, ${0.2 * (1 - pingRadius / PING_MAX_RADIUS)})`;
+                ctx.lineWidth = 1.5;
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(px, py, radius * 0.7, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // ---- frequency pulse visual ----
+            if (activeFreqPulse >= 0) {
+                const colors = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
+                const col = colors[activeFreqPulse];
+                const progress = 1 - freqPulseTimer / 20;
+                const radius = 30 + progress * 180;
+                ctx.strokeStyle = col + '60';
+                ctx.lineWidth = 4 * (1 - progress);
+                ctx.shadowColor = col;
+                ctx.shadowBlur = 40;
+                ctx.beginPath();
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                // text
+                ctx.fillStyle = col + '80';
+                ctx.font = 'bold 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(['⚡', '⚡', '⚡'][activeFreqPulse], px, py - 50 - progress * 40);
+            }
+
+            // ---- exit indicator (if all fragments collected) ----
+            if (exitPos && collectedFragments >= totalFragments) {
+                const ex = exitPos.x * CELL + CELL / 2;
+                const ey = exitPos.y * CELL + CELL / 2;
+                const pulse = 0.6 + 0.4 * Math.sin(Date.now() / 250);
+                ctx.fillStyle = `rgba(60, 200, 255, ${0.08 * pulse})`;
+                ctx.beginPath();
+                ctx.arc(ex, ey, CELL * 1.2 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = `rgba(60, 200, 255, ${0.3 * pulse})`;
+                ctx.font = `${CELL * 0.7}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('⟡', ex, ey + 2);
+            }
+
+            // ---- fragment counter on map ----
+            ctx.fillStyle = 'rgba(200,220,255,0.06)';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(`🔊 ${pingCount}`, 8, 8);
+        }
+
+        // ============================================================
+        //  MESSAGE
+        // ============================================================
+        let msgTimeout = null;
+
+        function setMessage(text, type) {
+            msgEl.textContent = text;
+            msgEl.className = type || '';
+            if (msgTimeout) clearTimeout(msgTimeout);
+            if (type !== 'win' && type !== 'lose') {
+                msgTimeout = setTimeout(() => {
+                    if (!gameOver && !gameWon) {
+                        msgEl.textContent = '⟡ ping to see';
+                        msgEl.className = '';
+                    }
+                }, 2500);
+            }
+        }
+
+        // ============================================================
+        //  GAME LOOP
+        // ============================================================
+        function gameLoop() {
+            if (!gameOver && !gameWon) {
+                updatePing();
+                updateEnemies();
+                updateFrequencies();
+                // check win condition again (in case player steps on exit)
+                if (exitPos && collectedFragments >= totalFragments && !gameWon) {
+                    if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
+                        gameWon = true;
+                        setMessage('🏆 ESCAPED! The ruins release you.', 'win');
+                    }
+                }
+            }
+            render();
+            frameId = requestAnimationFrame(gameLoop);
+        }
+
+        // ============================================================
+        //  RESET / INIT
+        // ============================================================
+        function resetGame() {
+            if (frameId) cancelAnimationFrame(frameId);
+            collectedFragments = 0;
+            pingCount = 0;
+            gameOver = false;
+            gameWon = false;
+            pingActive = false;
+            pingRadius = 0;
+            unlockedFreq = [false, false, false];
+            freqCooldown = [0, 0, 0];
+            activeFreqPulse = -1;
+            freqPulseTimer = 0;
+            fragCountEl.textContent = '0';
+            pingCountEl.textContent = '0';
+            for (const btn of freqBtns) {
+                btn.disabled = true;
+                btn.classList.remove('active');
+            }
+            setMessage('⟡ ping to see', '');
+            generateMap();
+            // reveal a bit more around player
+            for (let dy = -2; dy <= 2; dy++) {
+                for (let dx = -2; dx <= 2; dx++) {
+                    const nx = player.x + dx;
+                    const ny = player.y + dy;
+                    if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+                        revealed[ny][nx] = true;
+                    }
+                }
+            }
+            if (frameId) cancelAnimationFrame(frameId);
+            gameLoop();
+        }
+
+        // ============================================================
+        //  INPUT
+        // ============================================================
+        const keys = {};
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === ' ') {
+                e.preventDefault();
+                triggerPing();
+            }
+            if (e.key === '1') useFrequency(0);
+            if (e.key === '2') useFrequency(1);
+            if (e.key === '3') useFrequency(2);
+            if (e.key === 'r' || e.key === 'R') {
+                resetGame();
+            }
+            // movement
+            if (['w', 'W', 'ArrowUp'].includes(e.key)) { e.preventDefault();
+                movePlayer(0, -1); }
+            if (['s', 'S', 'ArrowDown'].includes(e.key)) { e.preventDefault();
+                movePlayer(0, 1); }
+            if (['a', 'A', 'ArrowLeft'].includes(e.key)) { e.preventDefault();
+                movePlayer(-1, 0); }
+            if (['d', 'D', 'ArrowRight'].includes(e.key)) { e.preventDefault();
+                movePlayer(1, 0); }
+        });
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // ---- frequency button clicks ----
+        freqBtns[0].addEventListener('click', () => useFrequency(0));
+        freqBtns[1].addEventListener('click', () => useFrequency(1));
+        freqBtns[2].addEventListener('click', () => useFrequency(2));
+
+        // ---- canvas click to ping ----
+        canvas.addEventListener('click', (e) => {
+            triggerPing();
+        });
+
+        // ---- restart on click if game over ----
+        canvas.addEventListener('click', (e) => {
+            if (gameOver || gameWon) {
+                resetGame();
+            }
+        });
+
+        // ============================================================
+        //  START
+        // ============================================================
+        resetGame();
+
+        // ---- responsive canvas sizing ----
+        function resizeCanvas() {
+            const wrapper = canvas.parentElement;
+            const wrapperWidth = wrapper.clientWidth;
+            if (wrapperWidth < 760) {
+                canvas.style.width = '100%';
+                canvas.style.height = 'auto';
+            } else {
+                canvas.style.width = '720px';
+                canvas.style.height = '720px';
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        console.log('⬡ ECHO CHRONICLES');
+        console.log('  WASD  – move');
+        console.log('  SPACE – ping (reveal & attract)');
+        console.log('  1 2 3 – emit frequencies (collect fragments first)');
+        console.log('  R     – restart');
+        console.log('  click – ping / restart');
+    </script>
+
+</body>
+</html>
