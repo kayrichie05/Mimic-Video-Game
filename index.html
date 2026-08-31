@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Echo Chronicles · Sound Dungeon</title>
+    <title>Mimic · Sound Dungeon</title>
     <style>
         /* ---------- RESET & GLOBAL ---------- */
         * {
@@ -55,13 +55,14 @@
         }
         .game-header .stats {
             display: flex;
-            gap: 18px;
+            gap: 14px;
             font-size: 14px;
             background: #181825;
             padding: 4px 14px;
             border-radius: 40px;
             border: 1px solid #2a2a40;
             align-items: center;
+            flex-wrap: wrap;
         }
         .game-header .stats span {
             color: #889;
@@ -72,6 +73,15 @@
         }
         .game-header .stats .val.frag {
             color: #7df;
+        }
+        .game-header .stats .stage-badge {
+            background: #0f1a2a;
+            padding: 2px 12px;
+            border-radius: 30px;
+            border: 1px solid #3a5a7a;
+            color: #8af;
+            font-weight: 600;
+            font-size: 13px;
         }
         .controls-btn {
             background: #1a1a2e;
@@ -95,7 +105,7 @@
             transform: scale(1.05);
         }
 
-        /* ---------- GOAL TEXT (in-game) ---------- */
+        /* ---------- GOAL TEXT ---------- */
         .game-goal {
             background: #14141f;
             border: 1px solid #25253a;
@@ -264,10 +274,13 @@
             border-color: #f44;
             box-shadow: 0 0 20px rgba(255, 60, 60, 0.15);
         }
+        #message.stage-complete {
+            color: #ffd93d;
+            border-color: #ffd93d;
+            box-shadow: 0 0 20px rgba(255, 200, 60, 0.2);
+        }
 
-        /* ============================================================
-               INTRO OVERLAY
-               ============================================================ */
+        /* ---------- INTRO OVERLAY ---------- */
         .intro-overlay {
             position: fixed;
             top: 0;
@@ -288,7 +301,6 @@
             pointer-events: none;
         }
 
-        /* floating particles */
         .particles {
             position: absolute;
             top: 0;
@@ -306,20 +318,10 @@
             animation: floatUp linear infinite;
         }
         @keyframes floatUp {
-            0% {
-                transform: translateY(0) scale(1);
-                opacity: 0;
-            }
-            10% {
-                opacity: 1;
-            }
-            90% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-110vh) scale(0.4);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
         }
 
         .intro-box {
@@ -354,8 +356,6 @@
             border-bottom: 1px solid #1a2a42;
             padding-bottom: 16px;
         }
-
-        /* NEW: Echolocation-focused lore */
         .intro-box .lore {
             color: #b0c8e0;
             font-size: 14px;
@@ -367,9 +367,7 @@
             border-left: 3px solid #4af;
             text-align: left;
         }
-        .intro-box .lore strong {
-            color: #7df;
-        }
+        .intro-box .lore strong { color: #7df; }
         .intro-box .lore .color-dot {
             display: inline-block;
             width: 12px;
@@ -377,17 +375,10 @@
             border-radius: 50%;
             margin: 0 2px;
         }
-        .intro-box .lore .dot-red {
-            background: #ff6b6b;
-        }
-        .intro-box .lore .dot-teal {
-            background: #4ecdc4;
-        }
-        .intro-box .lore .dot-gold {
-            background: #ffd93d;
-        }
+        .intro-box .lore .dot-red { background: #ff6b6b; }
+        .intro-box .lore .dot-teal { background: #4ecdc4; }
+        .intro-box .lore .dot-gold { background: #ffd93d; }
 
-        /* Controls grid */
         .controls-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -418,10 +409,7 @@
             text-align: center;
             font-family: inherit;
         }
-        .controls-grid .highlight {
-            color: #7df;
-            font-weight: 600;
-        }
+        .controls-grid .highlight { color: #7df; font-weight: 600; }
 
         .intro-box .start-btn {
             background: linear-gradient(135deg, #1a3a5a, #0f2840);
@@ -443,9 +431,7 @@
             transform: scale(1.02);
             box-shadow: 0 0 50px rgba(70, 150, 255, 0.3);
         }
-        .intro-box .start-btn:active {
-            transform: scale(0.97);
-        }
+        .intro-box .start-btn:active { transform: scale(0.97); }
         .intro-box .hint {
             color: #445566;
             font-size: 12px;
@@ -486,23 +472,14 @@
             position: relative;
             color: #c8d0e0;
         }
-        .modal-content h2 {
-            color: #7af;
-            margin-bottom: 20px;
-            font-weight: 400;
-        }
-        .modal-content ul {
-            list-style: none;
-            padding: 0;
-        }
+        .modal-content h2 { color: #7af; margin-bottom: 20px; font-weight: 400; }
+        .modal-content ul { list-style: none; padding: 0; }
         .modal-content li {
             padding: 8px 0;
             border-bottom: 1px solid #1e1e32;
             font-size: 15px;
         }
-        .modal-content li:last-child {
-            border-bottom: none;
-        }
+        .modal-content li:last-child { border-bottom: none; }
         .modal-content kbd {
             background: #0a0a12;
             border: 1px solid #2a2a44;
@@ -525,10 +502,7 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .modal-content .close-btn:hover {
-            color: #fff;
-            transform: rotate(90deg);
-        }
+        .modal-content .close-btn:hover { color: #fff; transform: rotate(90deg); }
         .modal-content .warning {
             background: #1a1a2e;
             border-radius: 8px;
@@ -540,103 +514,68 @@
         }
 
         @media (max-width: 700px) {
-            .intro-box {
-                padding: 28px 20px;
-            }
-            .intro-box h1 {
-                font-size: 28px;
-            }
-            .controls-grid {
-                grid-template-columns: 1fr;
-                gap: 4px;
-                padding: 12px 14px;
-            }
-            .game-wrapper {
-                padding: 12px;
-                border-radius: 16px;
-            }
-            .game-footer {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-            .controls {
-                justify-content: center;
-            }
-            #message {
-                text-align: center;
-            }
-            .game-header {
-                justify-content: center;
-            }
-            .game-goal {
-                font-size: 12px;
-                padding: 6px 10px;
-            }
+            .intro-box { padding: 28px 20px; }
+            .intro-box h1 { font-size: 28px; }
+            .controls-grid { grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; }
+            .game-wrapper { padding: 12px; border-radius: 16px; }
+            .game-footer { flex-direction: column; align-items: stretch; gap: 10px; }
+            .controls { justify-content: center; }
+            #message { text-align: center; }
+            .game-header { justify-content: center; }
+            .game-goal { font-size: 12px; padding: 6px 10px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ============================================================
-    INTRO OVERLAY
-    ============================================================ -->
+    <!-- INTRO OVERLAY -->
     <div id="introOverlay" class="intro-overlay">
         <div class="particles" id="particleContainer"></div>
-
         <div class="intro-box">
-            <h1>⬡ ECHO CHRONICLES</h1>
+            <h1>⬡ MIMIC</h1>
             <div class="subtitle">The Sunken Ruins</div>
-
-            <!-- UPDATED LORE: Explicit Echolocation connection -->
             <div class="lore">
                 <strong>🔊 Echolocation & The Hunt:</strong><br>
                 You are a blind explorer, navigating solely by sound. Press <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">Space</kbd> to emit a sonar ping that reveals the ruins... but it also alerts the guardians, who hunt by vibration.<br><br>
                 To fight back, you collect ancient frequency orbs. These attune your echolocation to specific sound waves:<br>
-                <span class="color-dot dot-red"></span> <strong>Red</strong> (Thumper) → Press <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">1</kbd> to disrupt their senses.<br>
-                <span class="color-dot dot-teal"></span> <strong>Teal</strong> (Shrieker) → Press <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">2</kbd> to confuse them.<br>
-                <span class="color-dot dot-gold"></span> <strong>Gold</strong> (Growler) → Press <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">3</kbd> to disorient them.<br><br>
-                ⚠️ Emit the <strong>wrong</strong> frequency, and the enemy will <strong>rage</strong> and move faster!<br>
-                Collect all <strong>6 orbs</strong> to unlock the exit and escape.
+                <span class="color-dot dot-red"></span> <strong>Red</strong> → <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">1</kbd> &nbsp;
+                <span class="color-dot dot-teal"></span> <strong>Teal</strong> → <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">2</kbd> &nbsp;
+                <span class="color-dot dot-gold"></span> <strong>Gold</strong> → <kbd style="background:#141f2e;border:1px solid #2a3f5a;padding:0 6px;border-radius:3px;color:#dde;font-family:inherit;">3</kbd><br><br>
+                ⚠️ Emit the <strong>wrong</strong> frequency, and the enemy will <strong>rage</strong>!<br>
+                <strong>5 stages</strong> of increasing difficulty await. Collect all orbs and reach the exit to advance.<br>
+                Complete all 5 stages to escape the depths!
             </div>
-
-            <!-- CONTROLS GRID (Arrow Keys) -->
             <div class="controls-grid">
-                <div class="ctrl-item"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Move</div>
-                <div class="ctrl-item"><kbd>Space</kbd> <span class="highlight">⟡ Ping</span> (Sonar / reveal map)</div>
-                <div class="ctrl-item"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Emit frequencies (weaponized sound)</div>
+                <div class="ctrl-item"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> Move</div>
+                <div class="ctrl-item"><kbd>Space</kbd> <span class="highlight">⟡ Ping</span> (Sonar)</div>
+                <div class="ctrl-item"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Frequencies</div>
                 <div class="ctrl-item"><kbd>R</kbd> Restart game</div>
             </div>
-
             <button class="start-btn" id="startBtn">⟡ DESCEND INTO THE DARK</button>
-            <div class="hint">
-                Press <kbd>Enter</kbd> or click the button &nbsp;·&nbsp; <kbd>?</kbd> in-game for help
-            </div>
+            <div class="hint">Press <kbd>Enter</kbd> or click &nbsp;·&nbsp; <kbd>?</kbd> in‑game for help</div>
         </div>
     </div>
 
-    <!-- ============================================================
-    GAME WRAPPER
-    ============================================================ -->
+    <!-- GAME WRAPPER -->
     <div class="game-wrapper">
         <div class="game-header">
-            <h1>⬡ ECHO CHRONICLES</h1>
+            <h1>⬡ MIMIC</h1>
             <div class="stats">
+                <span class="stage-badge" id="stageDisplay">Stage 1/5</span>
                 <span>🗡️ <span class="val frag" id="fragCount">0</span> / <span id="totalFrag">6</span></span>
                 <span>🔊 <span class="val" id="pingCount">0</span></span>
                 <button id="controlsBtn" class="controls-btn" title="Controls">?</button>
             </div>
         </div>
 
-        <!-- UPDATED IN-GAME GOAL TEXT: Echolocation + Frequency link -->
         <div class="game-goal">
-            🎯 <strong>Echolocate (SPACE)</strong> to see the maze. Collect orbs to tune your sonar frequency.
-            <span class="freq-hint">🔴 <kbd>1</kbd> Red</span>
-            <span class="freq-hint">🟢 <kbd>2</kbd> Teal</span>
-            <span class="freq-hint">🟡 <kbd>3</kbd> Gold</span>
+            🎯 <strong>Echolocate (SPACE)</strong> to see. Collect orbs to unlock frequencies.
+            <span class="freq-hint">🔴 <kbd>1</kbd></span>
+            <span class="freq-hint">🟢 <kbd>2</kbd></span>
+            <span class="freq-hint">🟡 <kbd>3</kbd></span>
             <br>
-            <strong>Match</strong> an enemy's color to <strong>disrupt their hearing</strong> and confuse them.
-            Wrong frequency = enraged enemy! Find the <strong>exit</strong> after collecting all orbs.
+            <strong>Match</strong> enemy color to <strong>disrupt</strong> them. Wrong = rage!
+            Reach the <strong>exit</strong> after collecting all orbs to advance stages.
         </div>
 
         <canvas id="gameCanvas" width="720" height="720"></canvas>
@@ -661,14 +600,16 @@
             <span class="close-btn" id="closeModalBtn">&times;</span>
             <h2>🎮 Controls</h2>
             <ul>
-                <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> – Move</li>
-                <li><kbd>Space</kbd> – <span class="highlight">PING</span> (Sonar / reveal maze, alerts enemies)</li>
-                <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> – Emit weaponized sound frequencies (unlock by collecting matching orbs)</li>
-                <li><kbd>R</kbd> – Restart</li>
+                <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> – Move</li>
+                <li><kbd>Space</kbd> – <span class="highlight">PING</span> (Sonar / reveal maze)</li>
+                <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> – Emit frequencies (unlock by collecting matching orbs)</li>
+                <li><kbd>R</kbd> – Restart from stage 1</li>
             </ul>
             <div class="warning">
-                ⚠️ <strong>Match the frequency to the enemy's color to disrupt their echolocation!</strong><br>
-                Red enemy → press <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">1</kbd> &nbsp;|&nbsp; Teal → <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">2</kbd> &nbsp;|&nbsp; Gold → <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">3</kbd>
+                ⚠️ <strong>Match frequency to enemy color!</strong><br>
+                Red → <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">1</kbd>
+                Teal → <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">2</kbd>
+                Gold → <kbd style="background:#0a0a12;border:1px solid #2a2a44;padding:1px 8px;border-radius:3px;color:#fff;font-family:inherit;">3</kbd>
             </div>
             <p style="margin-top:14px; font-size:13px; color:#667; text-align:center;">Click the canvas to ping, too!</p>
         </div>
@@ -676,19 +617,18 @@
 
     <script>
         // ============================================================
-        //  ECHO CHRONICLES – FULL GAME
-        //  Arrow keys movement + Echolocation theme
+        //  MIMIC – 5‑Stage Progression
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const W = 720,
-            H = 720;
+        const W = 720, H = 720;
 
         const fragCountEl = document.getElementById('fragCount');
         const totalFragEl = document.getElementById('totalFrag');
         const pingCountEl = document.getElementById('pingCount');
         const msgEl = document.getElementById('message');
+        const stageDisplay = document.getElementById('stageDisplay');
         const freqBtns = [
             document.getElementById('freq1'),
             document.getElementById('freq2'),
@@ -697,10 +637,16 @@
 
         let gamePaused = true;
 
+        // ---- Stage system ----
+        let currentStage = 1;
+        const MAX_STAGES = 5;
+
+        // ---- Map dimensions (fixed) ----
         const COLS = 32;
         const ROWS = 32;
         const CELL = W / COLS;
 
+        // ---- Game state ----
         let map = [];
         let revealed = [];
         let player = { x: 0, y: 0, px: 0, py: 0 };
@@ -715,28 +661,49 @@
         let frameId = null;
         let firstOrbCollected = false;
 
+        // ---- Ping system ----
         let pingActive = false;
         let pingRadius = 0;
-        const PING_MAX_RADIUS = 8;
+        let PING_MAX_RADIUS = 8;  // will be set per stage
         const PING_SPEED = 0.35;
 
+        // ---- Frequency system ----
         let unlockedFreq = [false, false, false];
         let freqCooldown = [0, 0, 0];
         const FREQ_COOLDOWN_MAX = 40;
         let activeFreqPulse = -1;
         let freqPulseTimer = 0;
 
-        const ENEMY_TYPES = [
+        // ---- Enemy types (base speeds) ----
+        const BASE_ENEMY_TYPES = [
             { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.65 },
             { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.75 },
             { name: 'Growler', color: '#ffd93d', freq: 2, speed: 0.55 },
-            { name: 'Stalker', color: '#b388ff', freq: 0, speed: 0.7 },
+            { name: 'Stalker', color: '#b388ff', freq: 0, speed: 0.70 },
         ];
 
         // ============================================================
-        //  MAP GENERATION
+        //  STAGE CONFIGURATION
         // ============================================================
-        function generateMap() {
+        function getStageConfig(stage) {
+            // Returns: { fragments, enemyCount, pingRadius, speedMultiplier }
+            const frags = 5 + stage;          // 6,7,8,9,10
+            const enemies = 3 + stage;        // 4,5,6,7,8
+            const radius = Math.max(3, 9 - stage); // 8,7,6,5,4
+            const speedMult = 1 + (stage - 1) * 0.15; // 1.0,1.15,1.3,1.45,1.6
+            return { fragments: frags, enemyCount: enemies, pingRadius: radius, speedMult: speedMult };
+        }
+
+        // ============================================================
+        //  MAP GENERATION (now uses stage config)
+        // ============================================================
+        function generateMap(stage) {
+            const config = getStageConfig(stage);
+            totalFragments = config.fragments;
+            PING_MAX_RADIUS = config.pingRadius;
+            const targetEnemyCount = config.enemyCount;
+            const speedMult = config.speedMult;
+
             map = [];
             revealed = [];
             for (let r = 0; r < ROWS; r++) {
@@ -748,11 +715,11 @@
                 }
             }
 
+            // ---- Rooms ----
             const rooms = [];
             const roomAttempts = 45;
             const minRoomSize = 3;
             const maxRoomSize = 5;
-
             for (let i = 0; i < roomAttempts; i++) {
                 const w = minRoomSize + Math.floor(Math.random() * (maxRoomSize - minRoomSize + 1));
                 const h = minRoomSize + Math.floor(Math.random() * (maxRoomSize - minRoomSize + 1));
@@ -776,7 +743,6 @@
                     }
                 }
             }
-
             while (rooms.length < 6) {
                 const w = 3 + Math.floor(Math.random() * 3);
                 const h = 3 + Math.floor(Math.random() * 3);
@@ -800,7 +766,7 @@
                 }
             }
 
-            // corridors
+            // ---- Corridors ----
             for (let i = 0; i < rooms.length - 1; i++) {
                 const a = rooms[i];
                 const b = rooms[i + 1];
@@ -825,6 +791,7 @@
                 }
             }
 
+            // ---- Player start ----
             const firstRoom = rooms[0];
             const px = firstRoom.x + Math.floor(firstRoom.w / 2);
             const py = firstRoom.y + Math.floor(firstRoom.h / 2);
@@ -833,36 +800,40 @@
             player.px = px * CELL + CELL / 2;
             player.py = py * CELL + CELL / 2;
 
+            // ---- Enemies ----
             enemies = [];
             const enemyRooms = rooms.slice(1);
+            // shuffle
             for (let i = enemyRooms.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [enemyRooms[i], enemyRooms[j]] = [enemyRooms[j], enemyRooms[i]];
             }
-            const numEnemies = Math.min(6, enemyRooms.length);
+            const numEnemies = Math.min(targetEnemyCount, enemyRooms.length);
             for (let i = 0; i < numEnemies; i++) {
                 const room = enemyRooms[i];
                 const ex = room.x + 1 + Math.floor(Math.random() * (room.w - 2));
                 const ey = room.y + 1 + Math.floor(Math.random() * (room.h - 2));
-                const typeIdx = i % ENEMY_TYPES.length;
-                const type = ENEMY_TYPES[typeIdx];
+                const typeIdx = i % BASE_ENEMY_TYPES.length;
+                const base = BASE_ENEMY_TYPES[typeIdx];
+                const speed = base.speed * speedMult;
                 enemies.push({
                     x: ex,
                     y: ey,
                     px: ex * CELL + CELL / 2,
                     py: ey * CELL + CELL / 2,
-                    type: type,
+                    type: { name: base.name, color: base.color, freq: base.freq, speed: speed },
                     typeIdx: typeIdx,
                     state: 'patrol',
                     targetX: ex,
                     targetY: ey,
                     timer: 0,
                     confusedTimer: 0,
-                    speed: type.speed + (Math.random() - 0.5) * 0.15,
+                    speed: speed + (Math.random() - 0.5) * 0.15,
                 });
                 map[ey][ex] = 0;
             }
 
+            // ---- Fragments ----
             fragments = [];
             const fragRooms = rooms.slice(2);
             for (let i = 0; i < Math.min(totalFragments, fragRooms.length); i++) {
@@ -883,13 +854,14 @@
             totalFragments = fragments.length;
             totalFragEl.textContent = totalFragments;
 
+            // ---- Exit ----
             const lastRoom = rooms[rooms.length - 1];
             const exitX = lastRoom.x + Math.floor(lastRoom.w / 2);
             const exitY = lastRoom.y + Math.floor(lastRoom.h / 2);
             exitPos = { x: exitX, y: exitY };
             map[exitY][exitX] = 5;
 
-            // Forced ping start
+            // ---- Forced ping start (only reveal player tile + adjacent floors) ----
             for (let dy = 0; dy <= 0; dy++) {
                 for (let dx = 0; dx <= 0; dx++) {
                     const nx = player.x + dx;
@@ -899,12 +871,7 @@
                     }
                 }
             }
-            const dirs = [
-                [0, 1],
-                [0, -1],
-                [1, 0],
-                [-1, 0]
-            ];
+            const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
             for (const d of dirs) {
                 const nx = player.x + d[0];
                 const ny = player.y + d[1];
@@ -912,18 +879,22 @@
                     revealed[ny][nx] = true;
                 }
             }
+
+            // ---- Update UI ----
+            stageDisplay.textContent = `Stage ${stage}/${MAX_STAGES}`;
+            totalFragEl.textContent = totalFragments;
+            fragCountEl.textContent = 0;
+            pingCountEl.textContent = 0;
         }
 
         // ============================================================
         //  HELPERS
         // ============================================================
         function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
-
         function isWalkable(col, row) {
             if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
             return map[row][col] !== 1;
         }
-
         function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
         // ============================================================
@@ -937,8 +908,7 @@
             pingCount++;
             pingCountEl.textContent = pingCount;
 
-            const cx = player.x;
-            const cy = player.y;
+            const cx = player.x, cy = player.y;
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     if (dist(cx, cy, c, r) < PING_MAX_RADIUS + 1) {
@@ -946,7 +916,6 @@
                     }
                 }
             }
-
             for (const enemy of enemies) {
                 if (enemy.state === 'confused') continue;
                 const d = dist(player.x, player.y, enemy.x, enemy.y);
@@ -980,8 +949,8 @@
             freqPulseTimer = 20;
             freqCooldown[freqIdx] = FREQ_COOLDOWN_MAX;
 
-            let affected = false;
             const freqNames = ['Red', 'Teal', 'Gold'];
+            let affected = false;
             for (const enemy of enemies) {
                 const d = dist(player.x, player.y, enemy.x, enemy.y);
                 if (d < 5) {
@@ -1042,11 +1011,9 @@
                     }
                     continue;
                 }
-
                 const dx = enemy.targetX - enemy.x;
                 const dy = enemy.targetY - enemy.y;
                 const d = Math.hypot(dx, dy);
-
                 if (d > 0.15) {
                     const step = Math.min(enemy.speed * 0.04, d);
                     enemy.x += (dx / d) * step;
@@ -1065,7 +1032,6 @@
                         clampTarget(enemy);
                     }
                 }
-
                 if (enemy.state === 'chase') {
                     const dPlayer = dist(enemy.x, enemy.y, player.x, player.y);
                     if (dPlayer > PING_MAX_RADIUS + 2) {
@@ -1075,7 +1041,6 @@
                         clampTarget(enemy);
                     }
                 }
-
                 if (!gameOver && !gameWon) {
                     const dPlayer = dist(enemy.x, enemy.y, player.x, player.y);
                     if (dPlayer < 0.6) {
@@ -1084,7 +1049,6 @@
                         return;
                     }
                 }
-
                 enemy.x = clamp(enemy.x, 0.5, COLS - 0.5);
                 enemy.y = clamp(enemy.y, 0.5, ROWS - 0.5);
                 enemy.px = enemy.x * CELL + CELL / 2;
@@ -1126,14 +1090,13 @@
                             unlockedFreq[frag.freq] = true;
                             const freqNames = ['Red', 'Teal', 'Gold'];
                             const keyMap = ['1', '2', '3'];
-
                             if (!firstOrbCollected) {
                                 firstOrbCollected = true;
-                                setMessage(`🎵 ${freqNames[frag.freq]} orb attuned! Press ${keyMap[frag.freq]} to disrupt matching enemies!`, '');
+                                setMessage(`🎵 ${freqNames[frag.freq]} orb attuned! Press ${keyMap[frag.freq]} to disrupt!`, '');
                             } else {
                                 setMessage(`🎶 Attuned ${freqNames[frag.freq]} orb! Key ${keyMap[frag.freq]} unlocked.`, '');
                             }
-
+                            // Check if all fragments collected
                             if (collectedFragments >= totalFragments) {
                                 setMessage('🌟 All fragments gathered! Find the exit!', 'win');
                             }
@@ -1141,33 +1104,40 @@
                     }
                 }
 
+                // ---- Check exit (stage completion) ----
                 if (exitPos && collectedFragments >= totalFragments) {
                     if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
-                        gameWon = true;
-                        setMessage('🏆 ESCAPED! The ruins release you.', 'win');
+                        // Stage complete!
+                        if (currentStage < MAX_STAGES) {
+                            // Advance to next stage
+                            currentStage++;
+                            setMessage(`🎉 Stage ${currentStage-1} complete! Entering Stage ${currentStage}...`, 'stage-complete');
+                            // Reset game state but keep stage
+                            resetGame(false); // false = keep stage
+                        } else {
+                            // Beat the game!
+                            gameWon = true;
+                            setMessage('🏆 YOU ESCAPED THE RUINS! All 5 stages cleared!', 'win');
+                        }
                     }
                 }
             }
         }
 
         // ============================================================
-        //  RENDER
+        //  RENDER (unchanged)
         // ============================================================
         function render() {
             ctx.clearRect(0, 0, W, H);
-
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
-                    const x = c * CELL,
-                        y = r * CELL;
+                    const x = c * CELL, y = r * CELL;
                     const isRevealed = revealed[r][c];
-
                     if (!isRevealed) {
                         ctx.fillStyle = '#0a0a12';
                         ctx.fillRect(x, y, CELL, CELL);
                         continue;
                     }
-
                     const val = map[r][c];
                     if (val === 1) {
                         ctx.fillStyle = '#1a1a2e';
@@ -1175,10 +1145,10 @@
                         ctx.fillStyle = '#2a2a44';
                         ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
                         ctx.fillStyle = '#3a3a5a';
-                        if (r > 0 && map[r - 1][c] === 0) ctx.fillRect(x, y, CELL, 1.5);
-                        if (r < ROWS - 1 && map[r + 1][c] === 0) ctx.fillRect(x, y + CELL - 1.5, CELL, 1.5);
-                        if (c > 0 && map[r][c - 1] === 0) ctx.fillRect(x, y, 1.5, CELL);
-                        if (c < COLS - 1 && map[r][c + 1] === 0) ctx.fillRect(x + CELL - 1.5, y, 1.5, CELL);
+                        if (r > 0 && map[r-1][c] === 0) ctx.fillRect(x, y, CELL, 1.5);
+                        if (r < ROWS-1 && map[r+1][c] === 0) ctx.fillRect(x, y + CELL - 1.5, CELL, 1.5);
+                        if (c > 0 && map[r][c-1] === 0) ctx.fillRect(x, y, 1.5, CELL);
+                        if (c < COLS-1 && map[r][c+1] === 0) ctx.fillRect(x + CELL - 1.5, y, 1.5, CELL);
                     } else if (val === 5) {
                         if (collectedFragments >= totalFragments) {
                             const pulse = 0.7 + 0.3 * Math.sin(Date.now() / 300);
@@ -1188,11 +1158,11 @@
                             ctx.font = `${CELL * 0.6}px "Segoe UI", sans-serif`;
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
-                            ctx.fillText('⬡', x + CELL / 2, y + CELL / 2 + 2);
+                            ctx.fillText('⬡', x + CELL/2, y + CELL/2 + 2);
                             ctx.strokeStyle = `rgba(60, 200, 255, ${0.3 * pulse})`;
                             ctx.lineWidth = 2;
                             ctx.beginPath();
-                            ctx.arc(x + CELL / 2, y + CELL / 2, CELL * 0.35, 0, Math.PI * 2);
+                            ctx.arc(x + CELL/2, y + CELL/2, CELL * 0.35, 0, Math.PI * 2);
                             ctx.stroke();
                         } else {
                             ctx.fillStyle = '#0d0d18';
@@ -1207,12 +1177,10 @@
                     }
                 }
             }
-
             // fragments
             for (const frag of fragments) {
                 if (frag.collected) continue;
-                const x = frag.px,
-                    y = frag.py;
+                const x = frag.px, y = frag.py;
                 const colors = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
                 const color = colors[frag.freq];
                 const pulse = 0.8 + 0.2 * Math.sin(Date.now() / 400 + frag.x);
@@ -1236,11 +1204,9 @@
                 ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.3, 0, Math.PI * 2);
                 ctx.fill();
             }
-
             // enemies
             for (const enemy of enemies) {
-                const x = enemy.px,
-                    y = enemy.py;
+                const x = enemy.px, y = enemy.py;
                 const color = enemy.type.color;
                 const isConfused = enemy.state === 'confused';
                 const auraColor = isConfused ? '#8888ff' : color;
@@ -1287,10 +1253,8 @@
                 ctx.textBaseline = 'bottom';
                 ctx.fillText(enemy.type.name.substring(0, 3), x, y + CELL * 0.5);
             }
-
             // player
-            const px = player.px,
-                py = player.py;
+            const px = player.px, py = player.py;
             const pGrad = ctx.createRadialGradient(px, py, 0, px, py, CELL * 0.9);
             pGrad.addColorStop(0, '#4af4');
             pGrad.addColorStop(1, '#4af0');
@@ -1313,7 +1277,6 @@
             ctx.beginPath();
             ctx.arc(px + CELL * 0.08, py - CELL * 0.05, CELL * 0.05, 0, Math.PI * 2);
             ctx.fill();
-
             // ping wave
             if (pingActive) {
                 const radius = pingRadius * CELL;
@@ -1332,7 +1295,6 @@
                 ctx.stroke();
                 ctx.shadowBlur = 0;
             }
-
             // frequency pulse
             if (activeFreqPulse >= 0) {
                 const colors = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
@@ -1353,7 +1315,6 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(['⚡', '⚡', '⚡'][activeFreqPulse], px, py - 50 - progress * 40);
             }
-
             // exit indicator
             if (exitPos && collectedFragments >= totalFragments) {
                 const ex = exitPos.x * CELL + CELL / 2;
@@ -1369,7 +1330,6 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText('⟡', ex, ey + 2);
             }
-
             ctx.fillStyle = 'rgba(200,220,255,0.06)';
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'left';
@@ -1381,12 +1341,11 @@
         //  MESSAGE
         // ============================================================
         let msgTimeout = null;
-
         function setMessage(text, type) {
             msgEl.textContent = text;
             msgEl.className = type || '';
             if (msgTimeout) clearTimeout(msgTimeout);
-            if (type !== 'win' && type !== 'lose') {
+            if (type !== 'win' && type !== 'lose' && type !== 'stage-complete') {
                 msgTimeout = setTimeout(() => {
                     if (!gameOver && !gameWon) {
                         msgEl.textContent = '⟡ ping to see';
@@ -1406,23 +1365,20 @@
                     updateEnemies();
                     updateFrequencies();
                 }
-
-                if (exitPos && collectedFragments >= totalFragments && !gameWon) {
-                    if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
-                        gameWon = true;
-                        setMessage('🏆 ESCAPED! The ruins release you.', 'win');
-                    }
-                }
+                // Stage advancement is handled inside movePlayer when exit is reached.
             }
             render();
             frameId = requestAnimationFrame(gameLoop);
         }
 
         // ============================================================
-        //  RESET
+        //  RESET (with optional keepStage)
         // ============================================================
-        function resetGame() {
+        function resetGame(keepStage = false) {
             if (frameId) cancelAnimationFrame(frameId);
+            if (!keepStage) {
+                currentStage = 1;
+            }
             collectedFragments = 0;
             pingCount = 0;
             gameOver = false;
@@ -1441,7 +1397,7 @@
                 btn.classList.remove('active');
             }
             setMessage('⟡ ping to see', '');
-            generateMap();
+            generateMap(currentStage);
             if (frameId) cancelAnimationFrame(frameId);
             if (!gamePaused) {
                 gameLoop();
@@ -1458,7 +1414,7 @@
             gamePaused = false;
             document.getElementById('introOverlay').classList.add('hidden');
             if (frameId) cancelAnimationFrame(frameId);
-            resetGame();
+            resetGame(true); // start at stage 1
             if (!gamePaused) {
                 gameLoop();
             }
@@ -1470,26 +1426,16 @@
                 e.preventDefault();
                 startGame();
             }
-
             if (!gamePaused) {
-                if (e.key === ' ') {
-                    e.preventDefault();
-                    triggerPing();
-                }
+                if (e.key === ' ') { e.preventDefault(); triggerPing(); }
                 if (e.key === '1') useFrequency(0);
                 if (e.key === '2') useFrequency(1);
                 if (e.key === '3') useFrequency(2);
-                if (e.key === 'r' || e.key === 'R') resetGame();
-
-                // Arrow keys only
-                if (e.key === 'ArrowUp') { e.preventDefault();
-                    movePlayer(0, -1); }
-                if (e.key === 'ArrowDown') { e.preventDefault();
-                    movePlayer(0, 1); }
-                if (e.key === 'ArrowLeft') { e.preventDefault();
-                    movePlayer(-1, 0); }
-                if (e.key === 'ArrowRight') { e.preventDefault();
-                    movePlayer(1, 0); }
+                if (e.key === 'r' || e.key === 'R') resetGame(true); // restart from stage 1
+                if (e.key === 'ArrowUp') { e.preventDefault(); movePlayer(0, -1); }
+                if (e.key === 'ArrowDown') { e.preventDefault(); movePlayer(0, 1); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); movePlayer(-1, 0); }
+                if (e.key === 'ArrowRight') { e.preventDefault(); movePlayer(1, 0); }
             }
         });
 
@@ -1501,7 +1447,7 @@
 
         // ---- CANVAS ----
         canvas.addEventListener('click', () => {
-            if (gameOver || gameWon) resetGame();
+            if (gameOver || gameWon) resetGame(true);
             else triggerPing();
         });
 
@@ -1524,7 +1470,7 @@
         createParticles();
 
         // ---- INIT ----
-        generateMap();
+        generateMap(1);
         render();
 
         function resizeCanvas() {
@@ -1541,12 +1487,11 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ ECHO CHRONICLES (Echolocation + Arrow Keys)');
+        console.log('⬡ MIMIC – 5 Stages');
         console.log('  Arrow Keys – move');
         console.log('  SPACE – sonar ping');
-        console.log('  1 2 3 – weaponized frequencies (match enemy colors)');
-        console.log('  R – restart');
+        console.log('  1 2 3 – weaponized frequencies');
+        console.log('  R – restart from stage 1');
     </script>
-
 </body>
 </html>
