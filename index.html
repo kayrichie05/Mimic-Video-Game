@@ -711,7 +711,7 @@
 
     <script>
         // ============================================================
-        //  MIMIC – Fading Echolocation (5 Stages + Pause)
+        //  MIMIC – Fading Echolocation + Always-Visible Orbs & Enemies
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
@@ -749,7 +749,7 @@
 
         // ---- Game state ----
         let map = [];
-        let visibility = []; // NEW: 0.0 = dark, 1.0 = fully visible (fades over time)
+        let visibility = [];
         let player = { x: 0, y: 0, px: 0, py: 0 };
         let enemies = [];
         let fragments = [];
@@ -767,7 +767,7 @@
         let pingRadius = 0;
         let PING_MAX_RADIUS = 8;
         const PING_SPEED = 0.35;
-        const FADE_RATE = 0.003; // NEW: how fast visibility fades per frame (~5.5s to fully dark)
+        const FADE_RATE = 0.003;
 
         // ---- Frequency system ----
         let unlockedFreq = [false, false, false];
@@ -776,7 +776,7 @@
         let activeFreqPulse = -1;
         let freqPulseTimer = 0;
 
-        // ---- Enemy types (base speeds) ----
+        // ---- Enemy types ----
         const BASE_ENEMY_TYPES = [
             { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.65 },
             { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.75 },
@@ -785,7 +785,7 @@
         ];
 
         // ============================================================
-        //  STAGE CONFIGURATION
+        //  STAGE CONFIG
         // ============================================================
         function getStageConfig(stage) {
             const frags = 5 + stage;
@@ -795,9 +795,6 @@
             return { fragments: frags, enemyCount: enemies, pingRadius: radius, speedMult: speedMult };
         }
 
-        // ============================================================
-        //  STAGE COLORS
-        // ============================================================
         function getStageColors(stage) {
             const palettes = [
                 { bg: '#0a0a12', floor: '#10101e', wall: '#1a1a2e', wallHighlight: '#2a2a44', wallEdge: '#3a3a5a', playerGlow: '#4af' },
@@ -815,7 +812,7 @@
         }
 
         // ============================================================
-        //  MAP GENERATION (with visibility)
+        //  MAP GENERATION
         // ============================================================
         function generateMap(stage) {
             const config = getStageConfig(stage);
@@ -825,13 +822,13 @@
             const speedMult = config.speedMult;
 
             map = [];
-            visibility = []; // NEW: store float visibility
+            visibility = [];
             for (let r = 0; r < ROWS; r++) {
                 map[r] = [];
                 visibility[r] = [];
                 for (let c = 0; c < COLS; c++) {
                     map[r][c] = 1;
-                    visibility[r][c] = 0.0; // NEW: start completely dark
+                    visibility[r][c] = 0.0;
                 }
             }
 
@@ -980,7 +977,7 @@
             exitPos = { x: exitX, y: exitY };
             map[exitY][exitX] = 5;
 
-            // ---- Initial visibility: only player tile + adjacent floors (they will fade too!) ----
+            // ---- Initial visibility: player tile + adjacent floors ----
             const revealStart = (cx, cy) => {
                 if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) {
                     visibility[cy][cx] = 1.0;
@@ -1062,7 +1059,7 @@
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     if (dist(cx, cy, c, r) < PING_MAX_RADIUS + 1) {
-                        visibility[r][c] = 1.0; // NEW: set to full brightness
+                        visibility[r][c] = 1.0;
                     }
                 }
             }
@@ -1088,7 +1085,7 @@
         }
 
         // ============================================================
-        //  NEW: FADE VISIBILITY OVER TIME
+        //  FADE VISIBILITY
         // ============================================================
         function updateVisibility() {
             if (gameOver || gameWon || isPaused || stageTransitionActive) return;
@@ -1286,28 +1283,26 @@
         }
 
         // ============================================================
-        //  RENDER (now uses visibility opacity)
+        //  RENDER (Orbs & Enemies ALWAYS visible through darkness)
         // ============================================================
         function render() {
             const colors = getStageColors(currentStage);
             ctx.clearRect(0, 0, W, H);
 
+            // ---- Draw map with visibility fading ----
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     const x = c * CELL, y = r * CELL;
                     const vis = visibility[r][c];
 
-                    // If completely dark, just draw background
                     if (vis < 0.01) {
                         ctx.fillStyle = colors.bg;
                         ctx.fillRect(x, y, CELL, CELL);
                         continue;
                     }
 
-                    // Draw with opacity based on visibility
                     const val = map[r][c];
                     if (val === 1) {
-                        // Wall
                         ctx.globalAlpha = vis;
                         ctx.fillStyle = colors.wall;
                         ctx.fillRect(x, y, CELL, CELL);
@@ -1320,7 +1315,6 @@
                         if (c < COLS-1 && map[r][c+1] === 0) ctx.fillRect(x + CELL - 1.5, y, 1.5, CELL);
                         ctx.globalAlpha = 1.0;
                     } else if (val === 5) {
-                        // Exit (only shows if all fragments collected)
                         if (collectedFragments >= totalFragments) {
                             const pulse = 0.7 + 0.3 * Math.sin(Date.now() / 300);
                             ctx.globalAlpha = vis * 0.7;
@@ -1342,7 +1336,6 @@
                             ctx.fillRect(x, y, CELL, CELL);
                         }
                     } else {
-                        // Floor
                         ctx.globalAlpha = vis;
                         ctx.fillStyle = colors.floor;
                         ctx.fillRect(x, y, CELL, CELL);
@@ -1354,60 +1347,63 @@
                 }
             }
 
-            // ---- Fragments (always full brightness when visible, but only if tile has visibility) ----
+            // ---- ORBS: ALWAYS VISIBLE (even through darkness) ----
             for (const frag of fragments) {
                 if (frag.collected) continue;
                 const x = frag.px, y = frag.py;
-                const col = Math.floor(x / CELL);
-                const row = Math.floor(y / CELL);
-                if (visibility[row] && visibility[row][col] < 0.01) continue; // hidden in darkness
                 const colors2 = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
                 const color = colors2[frag.freq];
                 const pulse = 0.8 + 0.2 * Math.sin(Date.now() / 400 + frag.x);
                 const radius = CELL * 0.28 * pulse;
-                const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 2);
+
+                // Glow through darkness
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 2.5);
                 grad.addColorStop(0, color + '80');
                 grad.addColorStop(1, color + '00');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(x, y, radius * 2, 0, Math.PI * 2);
+                ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2);
                 ctx.fill();
+
                 ctx.fillStyle = color;
                 ctx.shadowColor = color;
-                ctx.shadowBlur = 18;
+                ctx.shadowBlur = 25;
                 ctx.beginPath();
                 ctx.arc(x, y, radius, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
-                ctx.fillStyle = 'rgba(255,255,255,0.25)';
+
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
                 ctx.beginPath();
                 ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.3, 0, Math.PI * 2);
                 ctx.fill();
             }
 
-            // ---- Enemies (only show if their tile has visibility) ----
+            // ---- ENEMIES: ALWAYS VISIBLE (even through darkness) ----
             for (const enemy of enemies) {
                 const x = enemy.px, y = enemy.py;
-                const col = Math.floor(x / CELL);
-                const row = Math.floor(y / CELL);
-                if (visibility[row] && visibility[row][col] < 0.01) continue;
                 const color = enemy.type.color;
                 const isConfused = enemy.state === 'confused';
                 const auraColor = isConfused ? '#8888ff' : color;
-                const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 0.8);
-                grad.addColorStop(0, auraColor + '30');
+
+                // Always-on aura through darkness
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 1.0);
+                grad.addColorStop(0, auraColor + '40');
                 grad.addColorStop(1, auraColor + '00');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(x, y, CELL * 0.8, 0, Math.PI * 2);
+                ctx.arc(x, y, CELL * 1.0, 0, Math.PI * 2);
                 ctx.fill();
+
                 ctx.shadowColor = color;
-                ctx.shadowBlur = isConfused ? 10 : 20;
+                ctx.shadowBlur = isConfused ? 15 : 25;
                 ctx.fillStyle = isConfused ? '#8888cc' : color;
                 ctx.beginPath();
                 ctx.arc(x, y, CELL * 0.35, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.shadowBlur = 0;
+
+                // Eyes
                 ctx.fillStyle = '#fff';
                 ctx.beginPath();
                 ctx.arc(x - CELL * 0.12, y - CELL * 0.05, CELL * 0.08, 0, Math.PI * 2);
@@ -1424,6 +1420,7 @@
                 ctx.beginPath();
                 ctx.arc(x + CELL * 0.12 + lookX * CELL, y - CELL * 0.05 + lookY * CELL, CELL * 0.04, 0, Math.PI * 2);
                 ctx.fill();
+
                 if (isConfused) {
                     ctx.fillStyle = '#8888ff';
                     ctx.font = `${CELL * 0.4}px sans-serif`;
@@ -1438,7 +1435,7 @@
                 ctx.fillText(enemy.type.name.substring(0, 3), x, y + CELL * 0.5);
             }
 
-            // ---- Player (always visible, since you are the source of sound) ----
+            // ---- PLAYER ----
             const px = player.px, py = player.py;
             const playerGlowColor = getStageColors(currentStage).playerGlow;
             const pGrad = ctx.createRadialGradient(px, py, 0, px, py, CELL * 0.9);
@@ -1504,7 +1501,7 @@
                 ctx.fillText(['⚡', '⚡', '⚡'][activeFreqPulse], px, py - 50 - progress * 40);
             }
 
-            // ---- Exit indicator (if all fragments collected) ----
+            // ---- Exit indicator (always visible through darkness) ----
             if (exitPos && collectedFragments >= totalFragments) {
                 const ex = exitPos.x * CELL + CELL / 2;
                 const ey = exitPos.y * CELL + CELL / 2;
@@ -1547,12 +1544,12 @@
         }
 
         // ============================================================
-        //  GAME LOOP (now updates visibility fading)
+        //  GAME LOOP
         // ============================================================
         function gameLoop() {
             if (!gamePaused && !isPaused && !stageTransitionActive) {
                 if (!gameOver && !gameWon) {
-                    updateVisibility(); // NEW: fade the echolocation
+                    updateVisibility();
                     updatePing();
                     updateEnemies();
                     updateFrequencies();
@@ -1683,9 +1680,10 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ MIMIC – Fading Echolocation (5 Stages + Pause)');
+        console.log('⬡ MIMIC – Fading Echolocation + Always-Visible Orbs & Enemies');
         console.log('  Arrow Keys – move');
-        console.log('  SPACE – sonar ping (reveals & fades over time)');
+        console.log('  SPACE – sonar ping (reveals walls, fades over time)');
+        console.log('  Orbs & enemies are ALWAYS visible through darkness');
         console.log('  1 2 3 – weaponized frequencies');
         console.log('  P – pause');
         console.log('  R – restart from stage 1');
