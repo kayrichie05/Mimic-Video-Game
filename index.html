@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mimic · Sound Dungeon</title>
     <style>
-        /* ---------- RESET & GLOBAL ---------- */
         * {
             margin: 0;
             padding: 0;
@@ -20,7 +19,6 @@
             min-height: 100vh;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
-
         .game-wrapper {
             background: #11111a;
             padding: 20px 24px 24px 24px;
@@ -31,7 +29,6 @@
             width: 100%;
             position: relative;
         }
-
         .game-header {
             display: flex;
             justify-content: space-between;
@@ -86,7 +83,8 @@
             gap: 6px;
             align-items: center;
         }
-        .controls-btn, .pause-btn {
+        .controls-btn,
+        .pause-btn {
             background: #1a1a2e;
             border: 1px solid #3a3a5a;
             color: #bbc;
@@ -101,7 +99,8 @@
             align-items: center;
             justify-content: center;
         }
-        .controls-btn:hover, .pause-btn:hover {
+        .controls-btn:hover,
+        .pause-btn:hover {
             background: #2a2a4a;
             border-color: #5af;
             color: #fff;
@@ -112,7 +111,6 @@
             color: #ffd93d;
             background: #1a1a2e;
         }
-
         .game-goal {
             background: #14141f;
             border: 1px solid #25253a;
@@ -146,7 +144,6 @@
             font-size: 11px;
             font-family: inherit;
         }
-
         canvas {
             display: block;
             border-radius: 16px;
@@ -160,7 +157,6 @@
             aspect-ratio: 1/1;
             position: relative;
         }
-
         .pause-overlay {
             display: none;
             position: absolute;
@@ -190,7 +186,6 @@
             border-radius: 16px;
             border: 1px solid #2a4a6a;
         }
-
         .stage-transition {
             display: none;
             position: absolute;
@@ -222,7 +217,6 @@
             font-weight: 300;
             letter-spacing: 2px;
         }
-
         .game-footer {
             display: flex;
             justify-content: space-between;
@@ -348,7 +342,7 @@
             box-shadow: 0 0 20px rgba(255, 200, 60, 0.2);
         }
 
-        /* ---------- INTRO OVERLAY ---------- */
+        /* INTRO */
         .intro-overlay {
             position: fixed;
             top: 0;
@@ -385,10 +379,20 @@
             animation: floatUp linear infinite;
         }
         @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh) scale(0.4);
+                opacity: 0;
+            }
         }
         .intro-box {
             background: rgba(8, 14, 26, 0.92);
@@ -433,7 +437,9 @@
             border-left: 3px solid #4af;
             text-align: left;
         }
-        .intro-box .lore strong { color: #7df; }
+        .intro-box .lore strong {
+            color: #7df;
+        }
         .intro-box .lore .color-dot {
             display: inline-block;
             width: 12px;
@@ -441,10 +447,15 @@
             border-radius: 50%;
             margin: 0 2px;
         }
-        .intro-box .lore .dot-red { background: #ff6b6b; }
-        .intro-box .lore .dot-teal { background: #4ecdc4; }
-        .intro-box .lore .dot-gold { background: #ffd93d; }
-
+        .intro-box .lore .dot-red {
+            background: #ff6b6b;
+        }
+        .intro-box .lore .dot-teal {
+            background: #4ecdc4;
+        }
+        .intro-box .lore .dot-gold {
+            background: #ffd93d;
+        }
         .controls-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -475,8 +486,10 @@
             text-align: center;
             font-family: inherit;
         }
-        .controls-grid .highlight { color: #7df; font-weight: 600; }
-
+        .controls-grid .highlight {
+            color: #7df;
+            font-weight: 600;
+        }
         .intro-box .start-btn {
             background: linear-gradient(135deg, #1a3a5a, #0f2840);
             border: 1px solid #4a8ac0;
@@ -497,7 +510,9 @@
             transform: scale(1.02);
             box-shadow: 0 0 50px rgba(70, 150, 255, 0.3);
         }
-        .intro-box .start-btn:active { transform: scale(0.97); }
+        .intro-box .start-btn:active {
+            transform: scale(0.97);
+        }
         .intro-box .hint {
             color: #445566;
             font-size: 12px;
@@ -513,7 +528,6 @@
             font-size: 11px;
             font-family: inherit;
         }
-
         .modal {
             display: none;
             position: fixed;
@@ -537,14 +551,23 @@
             position: relative;
             color: #c8d0e0;
         }
-        .modal-content h2 { color: #7af; margin-bottom: 20px; font-weight: 400; }
-        .modal-content ul { list-style: none; padding: 0; }
+        .modal-content h2 {
+            color: #7af;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        .modal-content ul {
+            list-style: none;
+            padding: 0;
+        }
         .modal-content li {
             padding: 8px 0;
             border-bottom: 1px solid #1e1e32;
             font-size: 15px;
         }
-        .modal-content li:last-child { border-bottom: none; }
+        .modal-content li:last-child {
+            border-bottom: none;
+        }
         .modal-content kbd {
             background: #0a0a12;
             border: 1px solid #2a2a44;
@@ -567,7 +590,10 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .modal-content .close-btn:hover { color: #fff; transform: rotate(90deg); }
+        .modal-content .close-btn:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
         .modal-content .warning {
             background: #1a1a2e;
             border-radius: 8px;
@@ -577,19 +603,47 @@
             border-left: 3px solid #ffd93d;
             color: #bbc;
         }
-
         @media (max-width: 700px) {
-            .intro-box { padding: 28px 20px; }
-            .intro-box h1 { font-size: 28px; }
-            .controls-grid { grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; }
-            .game-wrapper { padding: 12px; border-radius: 16px; }
-            .game-footer { flex-direction: column; align-items: stretch; gap: 10px; }
-            .controls { justify-content: center; }
-            #message { text-align: center; }
-            .game-header { justify-content: center; }
-            .game-goal { font-size: 12px; padding: 6px 10px; }
-            .stage-transition .stage-title { font-size: 32px; }
-            .pause-overlay .pause-text { font-size: 28px; padding: 12px 24px; }
+            .intro-box {
+                padding: 28px 20px;
+            }
+            .intro-box h1 {
+                font-size: 28px;
+            }
+            .controls-grid {
+                grid-template-columns: 1fr;
+                gap: 4px;
+                padding: 12px 14px;
+            }
+            .game-wrapper {
+                padding: 12px;
+                border-radius: 16px;
+            }
+            .game-footer {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .controls {
+                justify-content: center;
+            }
+            #message {
+                text-align: center;
+            }
+            .game-header {
+                justify-content: center;
+            }
+            .game-goal {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+            .stage-transition .stage-title {
+                font-size: 32px;
+            }
+            .pause-overlay .pause-text {
+                font-size: 28px;
+                padding: 12px 24px;
+            }
         }
     </style>
 </head>
@@ -703,7 +757,8 @@
 
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const W = 720, H = 720;
+        const W = 720,
+            H = 720;
 
         const fragCountEl = document.getElementById('fragCount');
         const totalFragEl = document.getElementById('totalFrag');
@@ -725,16 +780,13 @@
         let isPaused = false;
         let stageTransitionActive = false;
 
-        // ---- Stage system ----
         let currentStage = 1;
         const MAX_STAGES = 5;
 
-        // ---- Map dimensions ----
         const COLS = 32;
         const ROWS = 32;
         const CELL = W / COLS;
 
-        // ---- Game state ----
         let map = [];
         let visibility = [];
         let player = { x: 0, y: 0, px: 0, py: 0 };
@@ -749,21 +801,19 @@
         let frameId = null;
         let firstOrbCollected = false;
 
-        // ---- Ping system ----
         let pingActive = false;
         let pingRadius = 0;
         let PING_MAX_RADIUS = 8;
         const PING_SPEED = 0.35;
         const FADE_RATE = 0.003;
 
-        // ---- Frequency system ----
         let unlockedFreq = [false, false, false];
         let freqCooldown = [0, 0, 0];
         const FREQ_COOLDOWN_MAX = 40;
         let activeFreqPulse = -1;
         let freqPulseTimer = 0;
 
-        // ---- Enemy types ----
+        // ---- ONLY 3 enemy types (no Stalker) ----
         const BASE_ENEMY_TYPES = [
             { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.65 },
             { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.75 },
@@ -791,7 +841,7 @@
         // ============================================================
         function getStageTheme(stage) {
             const themes = [
-                // Stage 1: The Abyss (Deep Blue / Coral)
+                // Stage 1: The Abyss (Deep Blue / Brick / Coral)
                 {
                     colors: {
                         bg: '#040a14',
@@ -805,7 +855,7 @@
                     orbShape: 'circle',
                     decor: ['coral']
                 },
-                // Stage 2: The Trench (Toxic Green / Slime)
+                // Stage 2: The Trench (Toxic Green / Organic / Seaweed)
                 {
                     colors: {
                         bg: '#040a04',
@@ -819,7 +869,7 @@
                     orbShape: 'diamond',
                     decor: ['seaweed']
                 },
-                // Stage 3: The Maw (Volcanic Red / Lava)
+                // Stage 3: The Maw (Volcanic Red / Cracked / Lava)
                 {
                     colors: {
                         bg: '#0a0404',
@@ -833,7 +883,7 @@
                     orbShape: 'star',
                     decor: ['lava']
                 },
-                // Stage 4: The Void (Royal Purple / Crystal)
+                // Stage 4: The Void (Royal Purple / Crystal / Runes)
                 {
                     colors: {
                         bg: '#04040a',
@@ -847,7 +897,7 @@
                     orbShape: 'crystal',
                     decor: ['rune']
                 },
-                // Stage 5: The Core (Golden / Ember)
+                // Stage 5: The Core (Golden / Gold / Ember)
                 {
                     colors: {
                         bg: '#0a0802',
@@ -869,22 +919,19 @@
         //  DRAWING HELPERS
         // ============================================================
         function drawWallPattern(ctx, x, y, w, h, pattern, colors) {
-            const cw = w, ch = h;
-            const half = cw / 2;
+            const cw = w,
+                ch = h;
             ctx.fillStyle = colors.wall;
             ctx.fillRect(x, y, cw, ch);
 
             if (pattern === 'brick') {
-                // Brick lines
                 ctx.strokeStyle = colors.wallHighlight;
                 ctx.lineWidth = 1;
                 ctx.strokeRect(x, y, cw, ch);
-                // Horizontal mortar
                 ctx.beginPath();
                 ctx.moveTo(x, y + ch / 2);
                 ctx.lineTo(x + cw, y + ch / 2);
                 ctx.stroke();
-                // Vertical offset bricks
                 ctx.beginPath();
                 ctx.moveTo(x + cw / 2, y);
                 ctx.lineTo(x + cw / 2, y + ch / 2);
@@ -898,7 +945,6 @@
                 ctx.lineTo(x + cw, y + ch);
                 ctx.stroke();
             } else if (pattern === 'organic') {
-                // Slime / organic bumps
                 for (let i = 0; i < 3; i++) {
                     const bx = x + Math.random() * cw;
                     const by = y + Math.random() * ch;
@@ -910,7 +956,6 @@
                     ctx.fill();
                     ctx.globalAlpha = 1;
                 }
-                // Wavy lines
                 ctx.strokeStyle = colors.wallEdge;
                 ctx.lineWidth = 0.5;
                 for (let i = 0; i < 2; i++) {
@@ -924,7 +969,6 @@
                     ctx.stroke();
                 }
             } else if (pattern === 'cracked') {
-                // Lava cracks
                 ctx.strokeStyle = colors.wallEdge;
                 ctx.lineWidth = 1.5;
                 for (let i = 0; i < 3; i++) {
@@ -941,7 +985,6 @@
                     }
                     ctx.stroke();
                 }
-                // Glowing cracks
                 ctx.strokeStyle = '#ff6b6b40';
                 ctx.lineWidth = 3;
                 for (let i = 0; i < 2; i++) {
@@ -959,7 +1002,6 @@
                     ctx.stroke();
                 }
             } else if (pattern === 'crystal') {
-                // Crystal facets
                 ctx.strokeStyle = colors.wallEdge;
                 ctx.lineWidth = 0.5;
                 for (let i = 0; i < 4; i++) {
@@ -977,7 +1019,6 @@
                     ctx.fill();
                 }
             } else if (pattern === 'gold') {
-                // Golden geometric lines
                 ctx.strokeStyle = colors.wallEdge;
                 ctx.lineWidth = 1;
                 for (let i = 0; i < 3; i++) {
@@ -990,7 +1031,6 @@
                     ctx.fillStyle = colors.wallHighlight + '40';
                     ctx.fill();
                 }
-                // Radiant lines
                 ctx.strokeStyle = colors.wallEdge + '60';
                 ctx.lineWidth = 0.5;
                 for (let i = 0; i < 2; i++) {
@@ -1006,7 +1046,6 @@
                     }
                 }
             }
-            // Edge highlight (all patterns get this)
             ctx.fillStyle = colors.wallEdge;
             ctx.fillRect(x, y, cw, 0.5);
             ctx.fillRect(x, y, 0.5, ch);
@@ -1014,7 +1053,6 @@
 
         function drawOrb(ctx, x, y, radius, color, shape, pulse) {
             const r = radius * pulse;
-            // Glow
             const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
             grad.addColorStop(0, color + '90');
             grad.addColorStop(0.5, color + '40');
@@ -1077,7 +1115,6 @@
                 ctx.fill();
             }
             ctx.shadowBlur = 0;
-            // Highlight
             ctx.fillStyle = 'rgba(255,255,255,0.3)';
             ctx.beginPath();
             ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.25, 0, Math.PI * 2);
@@ -1086,7 +1123,6 @@
 
         function drawDecorations(ctx, x, y, cw, decorType, colors) {
             if (decorType === 'coral') {
-                // Simple coral branches
                 ctx.strokeStyle = '#4a7a9a';
                 ctx.lineWidth = 1.5;
                 for (let i = 0; i < 2; i++) {
@@ -1114,7 +1150,6 @@
                     ctx.stroke();
                 }
             } else if (decorType === 'lava') {
-                // Glowing orange spots
                 ctx.fillStyle = '#ff6b2b40';
                 ctx.beginPath();
                 ctx.arc(x + Math.random() * cw, y + Math.random() * cw, 2 + Math.random() * 4, 0, Math.PI * 2);
@@ -1181,7 +1216,6 @@
                 }
             }
 
-            // ---- Rooms ----
             const rooms = [];
             const roomAttempts = 45;
             const minRoomSize = 3;
@@ -1232,7 +1266,6 @@
                 }
             }
 
-            // ---- Corridors ----
             for (let i = 0; i < rooms.length - 1; i++) {
                 const a = rooms[i];
                 const b = rooms[i + 1];
@@ -1257,7 +1290,6 @@
                 }
             }
 
-            // ---- Player start ----
             const firstRoom = rooms[0];
             const px = firstRoom.x + Math.floor(firstRoom.w / 2);
             const py = firstRoom.y + Math.floor(firstRoom.h / 2);
@@ -1266,7 +1298,6 @@
             player.px = px * CELL + CELL / 2;
             player.py = py * CELL + CELL / 2;
 
-            // ---- Enemies ----
             enemies = [];
             const enemyRooms = rooms.slice(1);
             for (let i = enemyRooms.length - 1; i > 0; i--) {
@@ -1298,7 +1329,6 @@
                 map[ey][ex] = 0;
             }
 
-            // ---- Fragments ----
             fragments = [];
             const fragRooms = rooms.slice(2);
             for (let i = 0; i < Math.min(totalFragments, fragRooms.length); i++) {
@@ -1319,14 +1349,12 @@
             totalFragments = fragments.length;
             totalFragEl.textContent = totalFragments;
 
-            // ---- Exit ----
             const lastRoom = rooms[rooms.length - 1];
             const exitX = lastRoom.x + Math.floor(lastRoom.w / 2);
             const exitY = lastRoom.y + Math.floor(lastRoom.h / 2);
             exitPos = { x: exitX, y: exitY };
             map[exitY][exitX] = 5;
 
-            // ---- Initial visibility ----
             const revealStart = (cx, cy) => {
                 if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) {
                     visibility[cy][cx] = 1.0;
@@ -1347,7 +1375,6 @@
                 }
             }
 
-            // ---- Update UI ----
             stageDisplay.textContent = `Stage ${stage}/${MAX_STAGES}`;
             totalFragEl.textContent = totalFragments;
             fragCountEl.textContent = 0;
@@ -1621,7 +1648,6 @@
                     }
                 }
 
-                // ---- Check exit (stage completion) ----
                 if (exitPos && collectedFragments >= totalFragments) {
                     if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
                         if (currentStage < MAX_STAGES) {
@@ -1640,14 +1666,13 @@
         }
 
         // ============================================================
-        //  RENDER (Full visual overhaul)
+        //  RENDER (Full visual overhaul with 5 distinct stages)
         // ============================================================
         function render() {
             const theme = getStageTheme(currentStage);
             const colors = theme.colors;
             ctx.clearRect(0, 0, W, H);
 
-            // ---- Draw map with stage-specific patterns ----
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     const x = c * CELL,
@@ -1687,11 +1712,9 @@
                             ctx.fillRect(x, y, CELL, CELL);
                         }
                     } else {
-                        // Floor with decorations
                         ctx.globalAlpha = vis;
                         ctx.fillStyle = colors.floor;
                         ctx.fillRect(x, y, CELL, CELL);
-                        // Decoration (only if visible)
                         if (Math.random() < 0.08) {
                             drawDecorations(ctx, x, y, CELL, theme.decor[0], colors);
                         }
@@ -1700,7 +1723,7 @@
                 }
             }
 
-            // ---- ORBS: Always visible with stage-specific shape ----
+            // ---- ORBS (always visible) ----
             for (const frag of fragments) {
                 if (frag.collected) continue;
                 const x = frag.px,
@@ -1711,7 +1734,7 @@
                 drawOrb(ctx, x, y, CELL * 0.28, color, theme.orbShape, pulse);
             }
 
-            // ---- ENEMIES: Always visible ----
+            // ---- ENEMIES (always visible) ----
             for (const enemy of enemies) {
                 const x = enemy.px,
                     y = enemy.py;
@@ -1719,7 +1742,6 @@
                 const isConfused = enemy.state === 'confused';
                 const auraColor = isConfused ? '#8888ff' : color;
 
-                // Aura
                 const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 1.2);
                 grad.addColorStop(0, auraColor + '60');
                 grad.addColorStop(0.6, auraColor + '20');
@@ -1737,7 +1759,6 @@
                 ctx.fill();
                 ctx.shadowBlur = 0;
 
-                // Eyes
                 ctx.fillStyle = '#fff';
                 ctx.beginPath();
                 ctx.arc(x - CELL * 0.12, y - CELL * 0.05, CELL * 0.08, 0, Math.PI * 2);
@@ -1852,7 +1873,6 @@
                 ctx.fillText('⟡', ex, ey + 2);
             }
 
-            // ---- Ping counter ----
             ctx.fillStyle = 'rgba(200,220,255,0.06)';
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'left';
@@ -1972,22 +1992,18 @@
             }
         });
 
-        // ---- PAUSE BUTTON ----
         pauseBtn.addEventListener('click', togglePause);
 
-        // ---- MODAL ----
         const modal = document.getElementById('controlsModal');
         document.getElementById('controlsBtn').onclick = () => { modal.style.display = 'flex'; };
         document.getElementById('closeModalBtn').onclick = () => { modal.style.display = 'none'; };
         window.onclick = (event) => { if (event.target == modal) modal.style.display = 'none'; };
 
-        // ---- CANVAS ----
         canvas.addEventListener('click', () => {
             if (gameOver || gameWon) resetGame(true);
             else triggerPing();
         });
 
-        // ---- PARTICLES ----
         function createParticles() {
             const container = document.getElementById('particleContainer');
             for (let i = 0; i < 35; i++) {
@@ -2005,7 +2021,6 @@
         }
         createParticles();
 
-        // ---- INIT ----
         generateMap(1);
         render();
 
