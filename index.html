@@ -224,7 +224,7 @@
         #message.lose { color: #f66; border-color: #f44; }
         #message.stage-complete { color: #ffd93d; border-color: #ffd93d; }
 
-        /* Intro overlay (same as before, but simplified) */
+        /* Intro */
         .intro-overlay {
             position: fixed;
             top: 0; left: 0;
@@ -509,8 +509,7 @@
 
     <script>
         // ============================================================
-        //  MIMIC – CRASH-FREE VERSION
-        //  Simple colors per stage, no heavy patterns.
+        //  MIMIC – STABLE FRAME‑BASED VERSION (no delta)
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
@@ -540,7 +539,7 @@
         let currentStage = 1;
         const MAX_STAGES = 5;
 
-        const COLS = 28;   // slightly smaller for performance
+        const COLS = 28;
         const ROWS = 28;
         const CELL = W / COLS;
 
@@ -576,14 +575,14 @@
             { name: 'Growler', color: '#ffd93d', freq: 2, speed: 0.55 },
         ];
 
-        // ---- Stage color palettes (simple but distinct) ----
+        // ---- Stage color palettes ----
         function getStageColors(stage) {
             const palettes = [
-                { bg: '#040a14', floor: '#081a2a', wall: '#0f2a4a', highlight: '#1a3a6a', edge: '#2a5a8a', player: '#4af' },    // 1: Abyss (blue)
-                { bg: '#040a04', floor: '#081a08', wall: '#0f3a0f', highlight: '#1a5a1a', edge: '#2a8a2a', player: '#4ecdc4' }, // 2: Trench (green)
-                { bg: '#0a0404', floor: '#1a0808', wall: '#3a0f0f', highlight: '#5a1a1a', edge: '#8a2a1a', player: '#ff6b6b' }, // 3: Maw (red)
-                { bg: '#04040a', floor: '#08081a', wall: '#0f0f3a', highlight: '#1a1a5a', edge: '#3a3a8a', player: '#b388ff' }, // 4: Void (purple)
-                { bg: '#0a0802', floor: '#1a1408', wall: '#3a2a0a', highlight: '#5a4a1a', edge: '#8a7a3a', player: '#ffd93d' }, // 5: Core (gold)
+                { bg: '#040a14', floor: '#081a2a', wall: '#0f2a4a', highlight: '#1a3a6a', edge: '#2a5a8a', player: '#4af' },    // 1: blue
+                { bg: '#040a04', floor: '#081a08', wall: '#0f3a0f', highlight: '#1a5a1a', edge: '#2a8a2a', player: '#4ecdc4' }, // 2: green
+                { bg: '#0a0404', floor: '#1a0808', wall: '#3a0f0f', highlight: '#5a1a1a', edge: '#8a2a1a', player: '#ff6b6b' }, // 3: red
+                { bg: '#04040a', floor: '#08081a', wall: '#0f0f3a', highlight: '#1a1a5a', edge: '#3a3a8a', player: '#b388ff' }, // 4: purple
+                { bg: '#0a0802', floor: '#1a1408', wall: '#3a2a0a', highlight: '#5a4a1a', edge: '#8a7a3a', player: '#ffd93d' }, // 5: gold
             ];
             return palettes[stage - 1] || palettes[0];
         }
@@ -621,7 +620,7 @@
                 }
             }
 
-            // Rooms (simplified)
+            // Rooms
             const rooms = [];
             const roomAttempts = 40;
             const minRoomSize = 3;
@@ -761,7 +760,7 @@
             exitPos = { x: exitX, y: exitY };
             map[exitY][exitX] = 5;
 
-            // Initial visibility (only player tile + adjacent)
+            // Initial visibility
             const revealStart = (cx, cy) => {
                 if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) visibility[cy][cx] = 1.0;
             };
@@ -857,17 +856,8 @@
             setMessage('⟡ Sonar ping sent …', '');
         }
 
-        function updatePing() {
-            if (!pingActive) return;
-            pingRadius += PING_SPEED;
-            if (pingRadius >= PING_MAX_RADIUS) {
-                pingActive = false;
-                pingRadius = 0;
-            }
-        }
-
         // ============================================================
-        //  FADE
+        //  UPDATE FUNCTIONS (frame-based, no delta — safe for idle)
         // ============================================================
         function updateVisibility() {
             if (gameOver || gameWon || isPaused || stageTransitionActive) return;
@@ -880,68 +870,15 @@
             }
         }
 
-        // ============================================================
-        //  FREQUENCY
-        // ============================================================
-        function useFrequency(freqIdx) {
-            if (gameOver || gameWon || gamePaused || isPaused || stageTransitionActive) return;
-            if (!unlockedFreq[freqIdx]) return;
-            if (freqCooldown[freqIdx] > 0) return;
-
-            activeFreqPulse = freqIdx;
-            freqPulseTimer = 20;
-            freqCooldown[freqIdx] = FREQ_COOLDOWN_MAX;
-
-            const freqNames = ['Red', 'Teal', 'Gold'];
-            let affected = false;
-            for (const enemy of enemies) {
-                const d = dist(player.x, player.y, enemy.x, enemy.y);
-                if (d < 5) {
-                    if (enemy.type.freq === freqIdx) {
-                        enemy.state = 'confused';
-                        enemy.confusedTimer = 120;
-                        affected = true;
-                        setMessage(`🎵 Matched ${freqNames[freqIdx]}! ${enemy.type.name} confused!`, '');
-                    } else {
-                        if (enemy.state !== 'confused') {
-                            enemy.state = 'chase';
-                            enemy.targetX = player.x;
-                            enemy.targetY = player.y;
-                            enemy.speed = enemy.type.speed * 1.4;
-                            setTimeout(() => {
-                                enemy.speed = enemy.type.speed + (Math.random() - 0.5) * 0.15;
-                            }, 500);
-                            setMessage(`⚠️ Wrong freq! ${enemy.type.name} enraged!`, '');
-                        }
-                    }
-                }
+        function updatePing() {
+            if (!pingActive) return;
+            pingRadius += PING_SPEED;
+            if (pingRadius >= PING_MAX_RADIUS) {
+                pingActive = false;
+                pingRadius = 0;
             }
-            if (!affected) {
-                setMessage(`🎵 Emitted ${freqNames[freqIdx]} frequency`, '');
-            }
-
-            const btn = freqBtns[freqIdx];
-            btn.classList.add('active');
-            setTimeout(() => btn.classList.remove('active'), 300);
         }
 
-        function updateFrequencies() {
-            for (let i = 0; i < 3; i++) {
-                if (freqCooldown[i] > 0) freqCooldown[i]--;
-                const btn = freqBtns[i];
-                if (unlockedFreq[i] && freqCooldown[i] === 0) {
-                    btn.disabled = false;
-                } else {
-                    btn.disabled = true;
-                }
-            }
-            if (freqPulseTimer > 0) freqPulseTimer--;
-            else activeFreqPulse = -1;
-        }
-
-        // ============================================================
-        //  ENEMIES
-        // ============================================================
         function updateEnemies() {
             for (const enemy of enemies) {
                 if (enemy.state === 'confused') {
@@ -1011,6 +948,20 @@
             }
         }
 
+        function updateFrequencies() {
+            for (let i = 0; i < 3; i++) {
+                if (freqCooldown[i] > 0) freqCooldown[i]--;
+                const btn = freqBtns[i];
+                if (unlockedFreq[i] && freqCooldown[i] === 0) {
+                    btn.disabled = false;
+                } else {
+                    btn.disabled = true;
+                }
+            }
+            if (freqPulseTimer > 0) freqPulseTimer--;
+            else activeFreqPulse = -1;
+        }
+
         // ============================================================
         //  PLAYER
         // ============================================================
@@ -1064,7 +1015,7 @@
         }
 
         // ============================================================
-        //  RENDER (Pure colors, no patterns – stable)
+        //  RENDER (pure colors)
         // ============================================================
         function render() {
             const colors = getStageColors(currentStage);
@@ -1086,7 +1037,6 @@
                         ctx.globalAlpha = vis;
                         ctx.fillStyle = colors.wall;
                         ctx.fillRect(x, y, CELL, CELL);
-                        // simple highlight
                         ctx.fillStyle = colors.highlight;
                         ctx.fillRect(x+1, y+1, CELL-2, CELL-2);
                         ctx.fillStyle = colors.edge;
@@ -1118,7 +1068,7 @@
                 }
             }
 
-            // ---- Orbs (always visible) ----
+            // Orbs
             for (const frag of fragments) {
                 if (frag.collected) continue;
                 const x = frag.px, y = frag.py;
@@ -1146,7 +1096,7 @@
                 ctx.fill();
             }
 
-            // ---- Enemies (always visible) ----
+            // Enemies
             for (const enemy of enemies) {
                 const x = enemy.px, y = enemy.py;
                 const color = enemy.type.color;
@@ -1191,7 +1141,7 @@
                 }
             }
 
-            // ---- Player ----
+            // Player
             const px = player.px, py = player.py;
             const playerColor = colors.player;
             const pGrad = ctx.createRadialGradient(px, py, 0, px, py, CELL*0.9);
@@ -1217,7 +1167,7 @@
             ctx.arc(px + CELL*0.08, py - CELL*0.05, CELL*0.05, 0, Math.PI*2);
             ctx.fill();
 
-            // ---- Ping wave ----
+            // Ping wave
             if (pingActive) {
                 const radius = pingRadius * CELL;
                 ctx.strokeStyle = `rgba(100,200,255,${0.5*(1 - pingRadius/PING_MAX_RADIUS)})`;
@@ -1230,7 +1180,7 @@
                 ctx.shadowBlur = 0;
             }
 
-            // ---- Frequency pulse ----
+            // Frequency pulse
             if (activeFreqPulse >= 0) {
                 const colors2 = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
                 const col = colors2[activeFreqPulse];
@@ -1251,7 +1201,7 @@
                 ctx.fillText(['⚡','⚡','⚡'][activeFreqPulse], px, py - 50 - progress*40);
             }
 
-            // ---- Exit ----
+            // Exit
             if (exitPos && collectedFragments >= totalFragments) {
                 const ex = exitPos.x * CELL + CELL/2;
                 const ey = exitPos.y * CELL + CELL/2;
@@ -1293,7 +1243,7 @@
         }
 
         // ============================================================
-        //  GAME LOOP (no setTimeout, just requestAnimationFrame)
+        //  GAME LOOP (frame-based, no delta — safe for idle)
         // ============================================================
         function gameLoop() {
             if (!gamePaused && !isPaused && !stageTransitionActive) {
@@ -1419,9 +1369,9 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ MIMIC – Stable version (no patterns, just colors)');
+        console.log('⬡ MIMIC – Stable frame‑based version (no freeze on idle)');
         console.log('  Stage 1: Blue, Stage 2: Green, Stage 3: Red, Stage 4: Purple, Stage 5: Gold');
-        console.log('  Should not crash.');
+        console.log('  Should not freeze when left idle.');
     </script>
 </body>
 </html>
