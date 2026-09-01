@@ -21,7 +21,6 @@
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
-        /* ---------- GAME WRAPPER ---------- */
         .game-wrapper {
             background: #11111a;
             padding: 20px 24px 24px 24px;
@@ -33,7 +32,6 @@
             position: relative;
         }
 
-        /* ---------- HEADER ---------- */
         .game-header {
             display: flex;
             justify-content: space-between;
@@ -115,7 +113,6 @@
             background: #1a1a2e;
         }
 
-        /* ---------- GOAL TEXT ---------- */
         .game-goal {
             background: #14141f;
             border: 1px solid #25253a;
@@ -150,7 +147,6 @@
             font-family: inherit;
         }
 
-        /* ---------- CANVAS ---------- */
         canvas {
             display: block;
             border-radius: 16px;
@@ -165,7 +161,6 @@
             position: relative;
         }
 
-        /* ---------- PAUSE OVERLAY ---------- */
         .pause-overlay {
             display: none;
             position: absolute;
@@ -196,7 +191,6 @@
             border: 1px solid #2a4a6a;
         }
 
-        /* ---------- STAGE TRANSITION OVERLAY ---------- */
         .stage-transition {
             display: none;
             position: absolute;
@@ -229,7 +223,6 @@
             letter-spacing: 2px;
         }
 
-        /* ---------- FOOTER ---------- */
         .game-footer {
             display: flex;
             justify-content: space-between;
@@ -521,7 +514,6 @@
             font-family: inherit;
         }
 
-        /* Modal */
         .modal {
             display: none;
             position: fixed;
@@ -657,16 +649,11 @@
             Reach the <strong>exit</strong> after collecting all orbs to advance stages.
         </div>
 
-        <!-- Canvas wrapper for overlays -->
         <div style="position: relative; width: 100%; aspect-ratio: 1/1;">
             <canvas id="gameCanvas" width="720" height="720"></canvas>
-
-            <!-- Pause Overlay -->
             <div id="pauseOverlay" class="pause-overlay">
                 <div class="pause-text">⏸ PAUSED</div>
             </div>
-
-            <!-- Stage Transition Overlay -->
             <div id="stageTransition" class="stage-transition">
                 <div class="stage-title" id="stageTitle">STAGE 2</div>
                 <div class="stage-sub" id="stageSub">The Trench</div>
@@ -711,7 +698,7 @@
 
     <script>
         // ============================================================
-        //  MIMIC – Fading Echolocation + Always-Visible Orbs & Enemies
+        //  MIMIC – 5 Distinct Visual Stages
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
@@ -795,20 +782,383 @@
             return { fragments: frags, enemyCount: enemies, pingRadius: radius, speedMult: speedMult };
         }
 
-        function getStageColors(stage) {
-            const palettes = [
-                { bg: '#0a0a12', floor: '#10101e', wall: '#1a1a2e', wallHighlight: '#2a2a44', wallEdge: '#3a3a5a', playerGlow: '#4af' },
-                { bg: '#0a1208', floor: '#101e10', wall: '#1a2a1a', wallHighlight: '#2a4a2a', wallEdge: '#3a6a3a', playerGlow: '#4ecdc4' },
-                { bg: '#120a08', floor: '#1e1010', wall: '#2a1a1a', wallHighlight: '#4a2a2a', wallEdge: '#6a3a3a', playerGlow: '#ff6b6b' },
-                { bg: '#0a0812', floor: '#10101e', wall: '#1a1a2e', wallHighlight: '#3a2a5a', wallEdge: '#5a3a7a', playerGlow: '#b388ff' },
-                { bg: '#0a0804', floor: '#1e1a10', wall: '#2a1a0a', wallHighlight: '#4a3a1a', wallEdge: '#6a5a2a', playerGlow: '#ffd93d' },
-            ];
-            return palettes[stage - 1] || palettes[0];
-        }
-
         function getStageName(stage) {
             const names = ['The Abyss', 'The Trench', 'The Maw', 'The Void', 'The Core'];
             return names[stage - 1] || 'The Abyss';
+        }
+
+        // ============================================================
+        //  STAGE THEMES (Colors + Patterns + Decorations)
+        // ============================================================
+        function getStageTheme(stage) {
+            const themes = [
+                // Stage 1: The Abyss (Deep Blue / Coral)
+                {
+                    colors: {
+                        bg: '#040a14',
+                        floor: '#081a2a',
+                        wall: '#0f2a4a',
+                        wallHighlight: '#1a3a6a',
+                        wallEdge: '#2a5a8a',
+                        playerGlow: '#4af'
+                    },
+                    wallPattern: 'brick',
+                    orbShape: 'circle',
+                    decor: ['coral']
+                },
+                // Stage 2: The Trench (Toxic Green / Slime)
+                {
+                    colors: {
+                        bg: '#040a04',
+                        floor: '#081a08',
+                        wall: '#0f3a0f',
+                        wallHighlight: '#1a5a1a',
+                        wallEdge: '#2a8a2a',
+                        playerGlow: '#4ecdc4'
+                    },
+                    wallPattern: 'organic',
+                    orbShape: 'diamond',
+                    decor: ['seaweed']
+                },
+                // Stage 3: The Maw (Volcanic Red / Lava)
+                {
+                    colors: {
+                        bg: '#0a0404',
+                        floor: '#1a0808',
+                        wall: '#3a0f0f',
+                        wallHighlight: '#5a1a1a',
+                        wallEdge: '#8a2a1a',
+                        playerGlow: '#ff6b6b'
+                    },
+                    wallPattern: 'cracked',
+                    orbShape: 'star',
+                    decor: ['lava']
+                },
+                // Stage 4: The Void (Royal Purple / Crystal)
+                {
+                    colors: {
+                        bg: '#04040a',
+                        floor: '#08081a',
+                        wall: '#0f0f3a',
+                        wallHighlight: '#1a1a5a',
+                        wallEdge: '#3a3a8a',
+                        playerGlow: '#b388ff'
+                    },
+                    wallPattern: 'crystal',
+                    orbShape: 'crystal',
+                    decor: ['rune']
+                },
+                // Stage 5: The Core (Golden / Ember)
+                {
+                    colors: {
+                        bg: '#0a0802',
+                        floor: '#1a1408',
+                        wall: '#3a2a0a',
+                        wallHighlight: '#5a4a1a',
+                        wallEdge: '#8a7a3a',
+                        playerGlow: '#ffd93d'
+                    },
+                    wallPattern: 'gold',
+                    orbShape: 'sun',
+                    decor: ['ember']
+                }
+            ];
+            return themes[stage - 1] || themes[0];
+        }
+
+        // ============================================================
+        //  DRAWING HELPERS
+        // ============================================================
+        function drawWallPattern(ctx, x, y, w, h, pattern, colors) {
+            const cw = w, ch = h;
+            const half = cw / 2;
+            ctx.fillStyle = colors.wall;
+            ctx.fillRect(x, y, cw, ch);
+
+            if (pattern === 'brick') {
+                // Brick lines
+                ctx.strokeStyle = colors.wallHighlight;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x, y, cw, ch);
+                // Horizontal mortar
+                ctx.beginPath();
+                ctx.moveTo(x, y + ch / 2);
+                ctx.lineTo(x + cw, y + ch / 2);
+                ctx.stroke();
+                // Vertical offset bricks
+                ctx.beginPath();
+                ctx.moveTo(x + cw / 2, y);
+                ctx.lineTo(x + cw / 2, y + ch / 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x, y + ch / 2);
+                ctx.lineTo(x, y + ch);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x + cw, y + ch / 2);
+                ctx.lineTo(x + cw, y + ch);
+                ctx.stroke();
+            } else if (pattern === 'organic') {
+                // Slime / organic bumps
+                for (let i = 0; i < 3; i++) {
+                    const bx = x + Math.random() * cw;
+                    const by = y + Math.random() * ch;
+                    const br = 2 + Math.random() * 4;
+                    ctx.fillStyle = colors.wallHighlight;
+                    ctx.globalAlpha = 0.3;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+                // Wavy lines
+                ctx.strokeStyle = colors.wallEdge;
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < 2; i++) {
+                    ctx.beginPath();
+                    const yOff = y + i * (ch / 3) + ch / 6;
+                    for (let xOff = 0; xOff < cw; xOff += 2) {
+                        const waveY = yOff + Math.sin(xOff * 0.3 + Math.random() * 2) * 2;
+                        if (xOff === 0) ctx.moveTo(x + xOff, waveY);
+                        else ctx.lineTo(x + xOff, waveY);
+                    }
+                    ctx.stroke();
+                }
+            } else if (pattern === 'cracked') {
+                // Lava cracks
+                ctx.strokeStyle = colors.wallEdge;
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 3; i++) {
+                    const sx = x + Math.random() * cw;
+                    const sy = y + Math.random() * ch;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    let cx = sx,
+                        cy = sy;
+                    for (let step = 0; step < 4; step++) {
+                        cx += (Math.random() - 0.5) * cw * 0.3;
+                        cy += (Math.random() - 0.5) * ch * 0.3;
+                        ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                }
+                // Glowing cracks
+                ctx.strokeStyle = '#ff6b6b40';
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 2; i++) {
+                    const sx = x + Math.random() * cw;
+                    const sy = y + Math.random() * ch;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    let cx = sx,
+                        cy = sy;
+                    for (let step = 0; step < 5; step++) {
+                        cx += (Math.random() - 0.5) * cw * 0.25;
+                        cy += (Math.random() - 0.5) * ch * 0.25;
+                        ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                }
+            } else if (pattern === 'crystal') {
+                // Crystal facets
+                ctx.strokeStyle = colors.wallEdge;
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < 4; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * ch;
+                    const size = 3 + Math.random() * 5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - size);
+                    ctx.lineTo(cx + size, cy);
+                    ctx.lineTo(cx, cy + size);
+                    ctx.lineTo(cx - size, cy);
+                    ctx.closePath();
+                    ctx.stroke();
+                    ctx.fillStyle = colors.wallHighlight + '30';
+                    ctx.fill();
+                }
+            } else if (pattern === 'gold') {
+                // Golden geometric lines
+                ctx.strokeStyle = colors.wallEdge;
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 3; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * ch;
+                    const size = 2 + Math.random() * 4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, size, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = colors.wallHighlight + '40';
+                    ctx.fill();
+                }
+                // Radiant lines
+                ctx.strokeStyle = colors.wallEdge + '60';
+                ctx.lineWidth = 0.5;
+                for (let i = 0; i < 2; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * ch;
+                    for (let a = 0; a < 6; a++) {
+                        const angle = a * Math.PI / 3 + Math.random() * 0.2;
+                        const dist = 2 + Math.random() * 4;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx + Math.cos(angle) * dist, cy + Math.sin(angle) * dist);
+                        ctx.stroke();
+                    }
+                }
+            }
+            // Edge highlight (all patterns get this)
+            ctx.fillStyle = colors.wallEdge;
+            ctx.fillRect(x, y, cw, 0.5);
+            ctx.fillRect(x, y, 0.5, ch);
+        }
+
+        function drawOrb(ctx, x, y, radius, color, shape, pulse) {
+            const r = radius * pulse;
+            // Glow
+            const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+            grad.addColorStop(0, color + '90');
+            grad.addColorStop(0.5, color + '40');
+            grad.addColorStop(1, color + '00');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 30;
+            ctx.fillStyle = color;
+
+            if (shape === 'circle') {
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (shape === 'diamond') {
+                ctx.beginPath();
+                ctx.moveTo(x, y - r);
+                ctx.lineTo(x + r, y);
+                ctx.lineTo(x, y + r);
+                ctx.lineTo(x - r, y);
+                ctx.closePath();
+                ctx.fill();
+            } else if (shape === 'star') {
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const angle = (i / 10) * Math.PI * 2 - Math.PI / 2;
+                    const radius2 = i % 2 === 0 ? r : r * 0.4;
+                    const px = x + Math.cos(angle) * radius2;
+                    const py = y + Math.sin(angle) * radius2;
+                    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fill();
+            } else if (shape === 'crystal') {
+                ctx.beginPath();
+                ctx.moveTo(x, y - r);
+                ctx.lineTo(x + r * 0.8, y - r * 0.4);
+                ctx.lineTo(x + r, y + r * 0.3);
+                ctx.lineTo(x, y + r);
+                ctx.lineTo(x - r, y + r * 0.3);
+                ctx.lineTo(x - r * 0.8, y - r * 0.4);
+                ctx.closePath();
+                ctx.fill();
+            } else if (shape === 'sun') {
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const innerR = r * 0.6;
+                    const outerR = r * 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(x + Math.cos(angle) * innerR, y + Math.sin(angle) * innerR);
+                    ctx.lineTo(x + Math.cos(angle + 0.2) * outerR, y + Math.sin(angle + 0.2) * outerR);
+                    ctx.lineTo(x + Math.cos(angle + 0.4) * innerR, y + Math.sin(angle + 0.4) * innerR);
+                    ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(x, y, r * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            // Highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.beginPath();
+            ctx.arc(x - r * 0.25, y - r * 0.25, r * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawDecorations(ctx, x, y, cw, decorType, colors) {
+            if (decorType === 'coral') {
+                // Simple coral branches
+                ctx.strokeStyle = '#4a7a9a';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 2; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * cw;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    for (let s = 0; s < 3; s++) {
+                        ctx.lineTo(cx + (Math.random() - 0.5) * 6, cy - 2 - s * 3);
+                    }
+                    ctx.stroke();
+                }
+            } else if (decorType === 'seaweed') {
+                ctx.strokeStyle = '#2a7a2a';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 2; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * cw;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    for (let s = 0; s < 4; s++) {
+                        ctx.quadraticCurveTo(cx + (s % 2 === 0 ? 3 : -3), cy - s * 3, cx + (s % 2 === 0 ? 2 : -2), cy - (s +
+                            1) * 3);
+                    }
+                    ctx.stroke();
+                }
+            } else if (decorType === 'lava') {
+                // Glowing orange spots
+                ctx.fillStyle = '#ff6b2b40';
+                ctx.beginPath();
+                ctx.arc(x + Math.random() * cw, y + Math.random() * cw, 2 + Math.random() * 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ff6b2b20';
+                ctx.beginPath();
+                ctx.arc(x + Math.random() * cw, y + Math.random() * cw, 4 + Math.random() * 6, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (decorType === 'rune') {
+                ctx.strokeStyle = '#7a5aaa';
+                ctx.lineWidth = 0.8;
+                for (let i = 0; i < 2; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * cw;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 3, cy);
+                    ctx.lineTo(cx + 3, cy);
+                    ctx.moveTo(cx, cy - 3);
+                    ctx.lineTo(cx, cy + 3);
+                    ctx.stroke();
+                }
+            } else if (decorType === 'ember') {
+                ctx.fillStyle = '#ffd93d60';
+                for (let i = 0; i < 3; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * cw;
+                    const size = 1 + Math.random() * 3;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#ffa50030';
+                for (let i = 0; i < 2; i++) {
+                    const cx = x + Math.random() * cw;
+                    const cy = y + Math.random() * cw;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 4 + Math.random() * 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
         }
 
         // ============================================================
@@ -977,14 +1327,19 @@
             exitPos = { x: exitX, y: exitY };
             map[exitY][exitX] = 5;
 
-            // ---- Initial visibility: player tile + adjacent floors ----
+            // ---- Initial visibility ----
             const revealStart = (cx, cy) => {
                 if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) {
                     visibility[cy][cx] = 1.0;
                 }
             };
             revealStart(player.x, player.y);
-            const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+            const dirs = [
+                [0, 1],
+                [0, -1],
+                [1, 0],
+                [-1, 0]
+            ];
             for (const d of dirs) {
                 const nx = player.x + d[0];
                 const ny = player.y + d[1];
@@ -1004,10 +1359,12 @@
         //  HELPERS
         // ============================================================
         function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+
         function isWalkable(col, row) {
             if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
             return map[row][col] !== 1;
         }
+
         function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
         // ============================================================
@@ -1055,7 +1412,8 @@
             pingCount++;
             pingCountEl.textContent = pingCount;
 
-            const cx = player.x, cy = player.y;
+            const cx = player.x,
+                cy = player.y;
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     if (dist(cx, cy, c, r) < PING_MAX_RADIUS + 1) {
@@ -1283,16 +1641,18 @@
         }
 
         // ============================================================
-        //  RENDER (Orbs & Enemies ALWAYS visible through darkness)
+        //  RENDER (Full visual overhaul)
         // ============================================================
         function render() {
-            const colors = getStageColors(currentStage);
+            const theme = getStageTheme(currentStage);
+            const colors = theme.colors;
             ctx.clearRect(0, 0, W, H);
 
-            // ---- Draw map with visibility fading ----
+            // ---- Draw map with stage-specific patterns ----
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
-                    const x = c * CELL, y = r * CELL;
+                    const x = c * CELL,
+                        y = r * CELL;
                     const vis = visibility[r][c];
 
                     if (vis < 0.01) {
@@ -1304,15 +1664,7 @@
                     const val = map[r][c];
                     if (val === 1) {
                         ctx.globalAlpha = vis;
-                        ctx.fillStyle = colors.wall;
-                        ctx.fillRect(x, y, CELL, CELL);
-                        ctx.fillStyle = colors.wallHighlight;
-                        ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
-                        ctx.fillStyle = colors.wallEdge;
-                        if (r > 0 && map[r-1][c] === 0) ctx.fillRect(x, y, CELL, 1.5);
-                        if (r < ROWS-1 && map[r+1][c] === 0) ctx.fillRect(x, y + CELL - 1.5, CELL, 1.5);
-                        if (c > 0 && map[r][c-1] === 0) ctx.fillRect(x, y, 1.5, CELL);
-                        if (c < COLS-1 && map[r][c+1] === 0) ctx.fillRect(x + CELL - 1.5, y, 1.5, CELL);
+                        drawWallPattern(ctx, x, y, CELL, CELL, theme.wallPattern, colors);
                         ctx.globalAlpha = 1.0;
                     } else if (val === 5) {
                         if (collectedFragments >= totalFragments) {
@@ -1324,11 +1676,11 @@
                             ctx.font = `${CELL * 0.6}px "Segoe UI", sans-serif`;
                             ctx.textAlign = 'center';
                             ctx.textBaseline = 'middle';
-                            ctx.fillText('⬡', x + CELL/2, y + CELL/2 + 2);
+                            ctx.fillText('⬡', x + CELL / 2, y + CELL / 2 + 2);
                             ctx.strokeStyle = `rgba(60, 200, 255, ${0.3 * pulse})`;
                             ctx.lineWidth = 2;
                             ctx.beginPath();
-                            ctx.arc(x + CELL/2, y + CELL/2, CELL * 0.35, 0, Math.PI * 2);
+                            ctx.arc(x + CELL / 2, y + CELL / 2, CELL * 0.35, 0, Math.PI * 2);
                             ctx.stroke();
                             ctx.globalAlpha = 1.0;
                         } else {
@@ -1336,67 +1688,50 @@
                             ctx.fillRect(x, y, CELL, CELL);
                         }
                     } else {
+                        // Floor with decorations
                         ctx.globalAlpha = vis;
                         ctx.fillStyle = colors.floor;
                         ctx.fillRect(x, y, CELL, CELL);
-                        ctx.fillStyle = colors.wallHighlight;
-                        ctx.fillRect(x, y, CELL, 0.5);
-                        ctx.fillRect(x, y, 0.5, CELL);
+                        // Decoration (only if visible)
+                        if (Math.random() < 0.08) {
+                            drawDecorations(ctx, x, y, CELL, theme.decor[0], colors);
+                        }
                         ctx.globalAlpha = 1.0;
                     }
                 }
             }
 
-            // ---- ORBS: ALWAYS VISIBLE (even through darkness) ----
+            // ---- ORBS: Always visible with stage-specific shape ----
             for (const frag of fragments) {
                 if (frag.collected) continue;
-                const x = frag.px, y = frag.py;
-                const colors2 = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
-                const color = colors2[frag.freq];
+                const x = frag.px,
+                    y = frag.py;
+                const orbColors = ['#ff6b6b', '#4ecdc4', '#ffd93d'];
+                const color = orbColors[frag.freq];
                 const pulse = 0.8 + 0.2 * Math.sin(Date.now() / 400 + frag.x);
-                const radius = CELL * 0.28 * pulse;
-
-                // Glow through darkness
-                const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 2.5);
-                grad.addColorStop(0, color + '80');
-                grad.addColorStop(1, color + '00');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(x, y, radius * 2.5, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = color;
-                ctx.shadowColor = color;
-                ctx.shadowBlur = 25;
-                ctx.beginPath();
-                ctx.arc(x, y, radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.shadowBlur = 0;
-
-                ctx.fillStyle = 'rgba(255,255,255,0.3)';
-                ctx.beginPath();
-                ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.3, 0, Math.PI * 2);
-                ctx.fill();
+                drawOrb(ctx, x, y, CELL * 0.28, color, theme.orbShape, pulse);
             }
 
-            // ---- ENEMIES: ALWAYS VISIBLE (even through darkness) ----
+            // ---- ENEMIES: Always visible ----
             for (const enemy of enemies) {
-                const x = enemy.px, y = enemy.py;
+                const x = enemy.px,
+                    y = enemy.py;
                 const color = enemy.type.color;
                 const isConfused = enemy.state === 'confused';
                 const auraColor = isConfused ? '#8888ff' : color;
 
-                // Always-on aura through darkness
-                const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 1.0);
-                grad.addColorStop(0, auraColor + '40');
+                // Aura
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, CELL * 1.2);
+                grad.addColorStop(0, auraColor + '60');
+                grad.addColorStop(0.6, auraColor + '20');
                 grad.addColorStop(1, auraColor + '00');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.arc(x, y, CELL * 1.0, 0, Math.PI * 2);
+                ctx.arc(x, y, CELL * 1.2, 0, Math.PI * 2);
                 ctx.fill();
 
                 ctx.shadowColor = color;
-                ctx.shadowBlur = isConfused ? 15 : 25;
+                ctx.shadowBlur = isConfused ? 20 : 30;
                 ctx.fillStyle = isConfused ? '#8888cc' : color;
                 ctx.beginPath();
                 ctx.arc(x, y, CELL * 0.35, 0, Math.PI * 2);
@@ -1436,8 +1771,9 @@
             }
 
             // ---- PLAYER ----
-            const px = player.px, py = player.py;
-            const playerGlowColor = getStageColors(currentStage).playerGlow;
+            const px = player.px,
+                py = player.py;
+            const playerGlowColor = colors.playerGlow;
             const pGrad = ctx.createRadialGradient(px, py, 0, px, py, CELL * 0.9);
             pGrad.addColorStop(0, playerGlowColor + '4');
             pGrad.addColorStop(1, playerGlowColor + '0');
@@ -1501,7 +1837,7 @@
                 ctx.fillText(['⚡', '⚡', '⚡'][activeFreqPulse], px, py - 50 - progress * 40);
             }
 
-            // ---- Exit indicator (always visible through darkness) ----
+            // ---- Exit indicator ----
             if (exitPos && collectedFragments >= totalFragments) {
                 const ex = exitPos.x * CELL + CELL / 2;
                 const ey = exitPos.y * CELL + CELL / 2;
@@ -1529,6 +1865,7 @@
         //  MESSAGE
         // ============================================================
         let msgTimeout = null;
+
         function setMessage(text, type) {
             msgEl.textContent = text;
             msgEl.className = type || '';
@@ -1616,16 +1953,23 @@
                 startGame();
             }
             if (!gamePaused) {
-                if (e.key === ' ') { e.preventDefault(); triggerPing(); }
+                if (e.key === ' ') { e.preventDefault();
+                    triggerPing(); }
                 if (e.key === '1') useFrequency(0);
                 if (e.key === '2') useFrequency(1);
                 if (e.key === '3') useFrequency(2);
-                if (e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePause(); }
-                if (e.key === 'r' || e.key === 'R') { e.preventDefault(); resetGame(true); }
-                if (e.key === 'ArrowUp') { e.preventDefault(); movePlayer(0, -1); }
-                if (e.key === 'ArrowDown') { e.preventDefault(); movePlayer(0, 1); }
-                if (e.key === 'ArrowLeft') { e.preventDefault(); movePlayer(-1, 0); }
-                if (e.key === 'ArrowRight') { e.preventDefault(); movePlayer(1, 0); }
+                if (e.key === 'p' || e.key === 'P') { e.preventDefault();
+                    togglePause(); }
+                if (e.key === 'r' || e.key === 'R') { e.preventDefault();
+                    resetGame(true); }
+                if (e.key === 'ArrowUp') { e.preventDefault();
+                    movePlayer(0, -1); }
+                if (e.key === 'ArrowDown') { e.preventDefault();
+                    movePlayer(0, 1); }
+                if (e.key === 'ArrowLeft') { e.preventDefault();
+                    movePlayer(-1, 0); }
+                if (e.key === 'ArrowRight') { e.preventDefault();
+                    movePlayer(1, 0); }
             }
         });
 
@@ -1680,13 +2024,14 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ MIMIC – Fading Echolocation + Always-Visible Orbs & Enemies');
-        console.log('  Arrow Keys – move');
-        console.log('  SPACE – sonar ping (reveals walls, fades over time)');
-        console.log('  Orbs & enemies are ALWAYS visible through darkness');
-        console.log('  1 2 3 – weaponized frequencies');
-        console.log('  P – pause');
-        console.log('  R – restart from stage 1');
+        console.log('⬡ MIMIC – 5 Distinct Visual Stages');
+        console.log('  Stage 1: The Abyss (Brick / Coral)');
+        console.log('  Stage 2: The Trench (Organic / Seaweed)');
+        console.log('  Stage 3: The Maw (Cracked Lava)');
+        console.log('  Stage 4: The Void (Crystal / Runes)');
+        console.log('  Stage 5: The Core (Golden Geometry)');
+        console.log('  Orbs & enemies are ALWAYS visible through darkness.');
+        console.log('  Arrow Keys – move | SPACE – ping | P – pause | R – restart');
     </script>
 </body>
 </html>
