@@ -159,6 +159,34 @@
             letter-spacing: 2px;
         }
         .stage-transition .stage-sub { color: #7799bb; font-size: 18px; }
+
+        /* Exit prompt */
+        #exitPrompt {
+            display: none;
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #ffd93d;
+            padding: 12px 28px;
+            border-radius: 16px;
+            border: 2px solid #ffd93d;
+            font-size: 28px;
+            font-weight: 700;
+            z-index: 15;
+            text-shadow: 0 0 30px rgba(255,200,60,0.5);
+            box-shadow: 0 0 40px rgba(255,200,60,0.2);
+            animation: pulseGlow 1.2s ease-in-out infinite;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 20px rgba(255,200,60,0.2); transform: translateX(-50%) scale(1); }
+            50% { box-shadow: 0 0 60px rgba(255,200,60,0.5); transform: translateX(-50%) scale(1.05); }
+            100% { box-shadow: 0 0 20px rgba(255,200,60,0.2); transform: translateX(-50%) scale(1); }
+        }
+
         .game-footer {
             display: flex;
             justify-content: space-between;
@@ -416,6 +444,7 @@
             .game-wrapper { padding: 12px; }
             .game-footer { flex-direction: column; align-items: stretch; }
             #message { text-align: center; }
+            #exitPrompt { font-size: 20px; padding: 8px 16px; bottom: 20px; white-space: normal; }
         }
     </style>
 </head>
@@ -474,6 +503,7 @@
                 <div class="stage-title" id="stageTitle">STAGE 2</div>
                 <div class="stage-sub" id="stageSub">The Trench</div>
             </div>
+            <div id="exitPrompt">⬡ GO TO THE EXIT!</div>
         </div>
         <div class="game-footer">
             <div class="controls">
@@ -509,7 +539,7 @@
 
     <script>
         // ============================================================
-        //  MIMIC – Fixed stage badge + easier difficulty
+        //  MIMIC – Confused enemies now wander away from player
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
@@ -521,6 +551,7 @@
         const pingCountEl = document.getElementById('pingCount');
         const msgEl = document.getElementById('message');
         const stageDisplay = document.getElementById('stageDisplay');
+        const exitPrompt = document.getElementById('exitPrompt');
         const freqBtns = [
             document.getElementById('freq1'),
             document.getElementById('freq2'),
@@ -569,7 +600,7 @@
         let activeFreqPulse = -1;
         let freqPulseTimer = 0;
 
-        // ---- SLOWER ENEMIES (base speeds reduced) ----
+        // ---- SLOWER ENEMIES ----
         const BASE_ENEMY_TYPES = [
             { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.35 },
             { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.45 },
@@ -592,12 +623,12 @@
             return ['The Abyss', 'The Trench', 'The Maw', 'The Void', 'The Core'][stage - 1] || 'The Abyss';
         }
 
-        // ---- DIFFICULTY: +1 enemy per stage, slower scaling ----
+        // ---- DIFFICULTY: +1 enemy per stage ----
         function getStageConfig(stage) {
             const frags = 5 + stage;
             const enemies = 3 + stage; // Stage 1=4, 2=5, 3=6, 4=7, 5=8
             const radius = Math.max(3, 9 - stage);
-            const speedMult = 1 + (stage - 1) * 0.08; // slower scaling
+            const speedMult = 1 + (stage - 1) * 0.08;
             return { fragments: frags, enemyCount: enemies, pingRadius: radius, speedMult: speedMult };
         }
 
@@ -776,11 +807,13 @@
                 }
             }
 
-            // ---- FIX: Update stage badge here ----
+            // ---- Update stage badge ----
             stageDisplay.textContent = `Stage ${stage}/${MAX_STAGES}`;
             totalFragEl.textContent = totalFragments;
             fragCountEl.textContent = 0;
             pingCountEl.textContent = 0;
+            // Hide exit prompt when new stage loads
+            exitPrompt.style.display = 'none';
             console.log(`Entered Stage ${stage}: ${getStageName(stage)}`);
         }
 
@@ -860,7 +893,7 @@
         }
 
         // ============================================================
-        //  UPDATE FUNCTIONS (frame-based, no delta)
+        //  UPDATE FUNCTIONS (frame-based)
         // ============================================================
         function updateVisibility() {
             if (gameOver || gameWon || isPaused || stageTransitionActive) return;
@@ -884,8 +917,24 @@
 
         function updateEnemies() {
             for (const enemy of enemies) {
+                // ---- CONFUSED STATE: wander away from player ----
                 if (enemy.state === 'confused') {
                     enemy.confusedTimer--;
+                    // Move towards the confusion target (away from player)
+                    const dx = enemy.targetX - enemy.x;
+                    const dy = enemy.targetY - enemy.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d > 0.15) {
+                        const step = Math.min(enemy.speed * 0.04, d);
+                        enemy.x += (dx / d) * step;
+                        enemy.y += (dy / d) * step;
+                        enemy.px = enemy.x * CELL + CELL / 2;
+                        enemy.py = enemy.y * CELL + CELL / 2;
+                    } else {
+                        // Reached target – set a new random away point
+                        setConfusedTarget(enemy);
+                    }
+                    // If timer runs out, switch to patrol
                     if (enemy.confusedTimer <= 0) {
                         enemy.state = 'patrol';
                         enemy.targetX = enemy.x + (Math.random() - 0.5) * 4;
@@ -894,6 +943,8 @@
                     }
                     continue;
                 }
+
+                // ---- CHASE / PATROL ----
                 const dx = enemy.targetX - enemy.x;
                 const dy = enemy.targetY - enemy.y;
                 const d = Math.hypot(dx, dy);
@@ -939,6 +990,30 @@
             }
         }
 
+        function setConfusedTarget(enemy) {
+            // Pick a point away from the player
+            const angle = Math.atan2(enemy.y - player.y, enemy.x - player.x);
+            // Add some random deviation so they don't all run the same direction
+            const randAngle = angle + (Math.random() - 0.5) * 1.5;
+            const distance = 4 + Math.random() * 4; // 4-8 cells away
+            let tx = enemy.x + Math.cos(randAngle) * distance;
+            let ty = enemy.y + Math.sin(randAngle) * distance;
+            // Clamp and ensure walkable
+            tx = clamp(tx, 0.5, COLS - 0.5);
+            ty = clamp(ty, 0.5, ROWS - 0.5);
+            const cx = Math.floor(tx);
+            const cy = Math.floor(ty);
+            if (!isWalkable(cx, cy)) {
+                // Fallback: random nearby point
+                tx = enemy.x + (Math.random() - 0.5) * 6;
+                ty = enemy.y + (Math.random() - 0.5) * 6;
+                tx = clamp(tx, 0.5, COLS - 0.5);
+                ty = clamp(ty, 0.5, ROWS - 0.5);
+            }
+            enemy.targetX = tx;
+            enemy.targetY = ty;
+        }
+
         function clampTarget(enemy) {
             enemy.targetX = clamp(enemy.targetX, 0.5, COLS - 0.5);
             enemy.targetY = clamp(enemy.targetY, 0.5, ROWS - 0.5);
@@ -963,6 +1038,54 @@
             }
             if (freqPulseTimer > 0) freqPulseTimer--;
             else activeFreqPulse = -1;
+        }
+
+        // ============================================================
+        //  FREQUENCY USE (now sets confused with wander target)
+        // ============================================================
+        function useFrequency(freqIdx) {
+            if (gameOver || gameWon || gamePaused || isPaused || stageTransitionActive) return;
+            if (!unlockedFreq[freqIdx]) return;
+            if (freqCooldown[freqIdx] > 0) return;
+
+            activeFreqPulse = freqIdx;
+            freqPulseTimer = 20;
+            freqCooldown[freqIdx] = FREQ_COOLDOWN_MAX;
+
+            const freqNames = ['Red', 'Teal', 'Gold'];
+            let affected = false;
+            for (const enemy of enemies) {
+                const d = dist(player.x, player.y, enemy.x, enemy.y);
+                if (d < 5) {
+                    if (enemy.type.freq === freqIdx) {
+                        // Correct frequency: confuse and set wander target
+                        enemy.state = 'confused';
+                        enemy.confusedTimer = 180; // 3 seconds
+                        setConfusedTarget(enemy);
+                        affected = true;
+                        setMessage(`🎵 Matched ${freqNames[freqIdx]}! ${enemy.type.name} flees!`, '');
+                    } else {
+                        // Wrong frequency: enrage (chase faster)
+                        if (enemy.state !== 'confused') {
+                            enemy.state = 'chase';
+                            enemy.targetX = player.x;
+                            enemy.targetY = player.y;
+                            enemy.speed = enemy.type.speed * 1.4;
+                            setTimeout(() => {
+                                enemy.speed = enemy.type.speed + (Math.random() - 0.5) * 0.15;
+                            }, 500);
+                            setMessage(`⚠️ Wrong freq! ${enemy.type.name} enraged!`, '');
+                        }
+                    }
+                }
+            }
+            if (!affected) {
+                setMessage(`🎵 Emitted ${freqNames[freqIdx]} frequency`, '');
+            }
+
+            const btn = freqBtns[freqIdx];
+            btn.classList.add('active');
+            setTimeout(() => btn.classList.remove('active'), 300);
         }
 
         // ============================================================
@@ -994,6 +1117,7 @@
                                 setMessage(`🎶 Attuned ${freqNames[frag.freq]} orb! Key ${keyMap[frag.freq]} unlocked.`, '');
                             }
                             if (collectedFragments >= totalFragments) {
+                                exitPrompt.style.display = 'block';
                                 setMessage('🌟 All fragments gathered! Find the exit!', 'win');
                             }
                         }
@@ -1002,6 +1126,7 @@
 
                 if (exitPos && collectedFragments >= totalFragments) {
                     if (dist(player.x, player.y, exitPos.x, exitPos.y) < 0.8) {
+                        exitPrompt.style.display = 'none';
                         if (currentStage < MAX_STAGES) {
                             const nextStage = currentStage + 1;
                             showStageTransition(nextStage).then(() => {
@@ -1011,6 +1136,7 @@
                         } else {
                             gameWon = true;
                             setMessage('🏆 YOU ESCAPED! All 5 stages cleared!', 'win');
+                            exitPrompt.style.display = 'none';
                         }
                     }
                 }
@@ -1246,7 +1372,7 @@
         }
 
         // ============================================================
-        //  GAME LOOP (frame-based)
+        //  GAME LOOP
         // ============================================================
         function gameLoop() {
             if (!gamePaused && !isPaused && !stageTransitionActive) {
@@ -1280,6 +1406,7 @@
             activeFreqPulse = -1;
             freqPulseTimer = 0;
             firstOrbCollected = false;
+            exitPrompt.style.display = 'none';
             if (isPaused) togglePause();
             fragCountEl.textContent = '0';
             pingCountEl.textContent = '0';
@@ -1372,9 +1499,9 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ MIMIC – Fixed stage badge + easier difficulty');
+        console.log('⬡ MIMIC – Confused enemies now flee from player');
         console.log('  Stage 1: Blue, Stage 2: Green, Stage 3: Red, Stage 4: Purple, Stage 5: Gold');
-        console.log('  Enemies: +1 per stage, slower base speeds.');
+        console.log('  Enemies: +1 per stage, slower base speeds, flee when confused.');
     </script>
 </body>
 </html>
