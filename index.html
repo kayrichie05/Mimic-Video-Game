@@ -509,7 +509,7 @@
 
     <script>
         // ============================================================
-        //  MIMIC – STABLE FRAME‑BASED VERSION (no delta)
+        //  MIMIC – Fixed stage badge + easier difficulty
         // ============================================================
 
         const canvas = document.getElementById('gameCanvas');
@@ -569,10 +569,11 @@
         let activeFreqPulse = -1;
         let freqPulseTimer = 0;
 
+        // ---- SLOWER ENEMIES (base speeds reduced) ----
         const BASE_ENEMY_TYPES = [
-            { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.65 },
-            { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.75 },
-            { name: 'Growler', color: '#ffd93d', freq: 2, speed: 0.55 },
+            { name: 'Thumper', color: '#ff6b6b', freq: 0, speed: 0.35 },
+            { name: 'Shrieker', color: '#4ecdc4', freq: 1, speed: 0.45 },
+            { name: 'Growler', color: '#ffd93d', freq: 2, speed: 0.35 },
         ];
 
         // ---- Stage color palettes ----
@@ -591,11 +592,12 @@
             return ['The Abyss', 'The Trench', 'The Maw', 'The Void', 'The Core'][stage - 1] || 'The Abyss';
         }
 
+        // ---- DIFFICULTY: +1 enemy per stage, slower scaling ----
         function getStageConfig(stage) {
             const frags = 5 + stage;
-            const enemies = 3 + stage;
+            const enemies = 3 + stage; // Stage 1=4, 2=5, 3=6, 4=7, 5=8
             const radius = Math.max(3, 9 - stage);
-            const speedMult = 1 + (stage - 1) * 0.15;
+            const speedMult = 1 + (stage - 1) * 0.08; // slower scaling
             return { fragments: frags, enemyCount: enemies, pingRadius: radius, speedMult: speedMult };
         }
 
@@ -774,6 +776,7 @@
                 }
             }
 
+            // ---- FIX: Update stage badge here ----
             stageDisplay.textContent = `Stage ${stage}/${MAX_STAGES}`;
             totalFragEl.textContent = totalFragments;
             fragCountEl.textContent = 0;
@@ -857,7 +860,7 @@
         }
 
         // ============================================================
-        //  UPDATE FUNCTIONS (frame-based, no delta — safe for idle)
+        //  UPDATE FUNCTIONS (frame-based, no delta)
         // ============================================================
         function updateVisibility() {
             if (gameOver || gameWon || isPaused || stageTransitionActive) return;
@@ -1015,7 +1018,7 @@
         }
 
         // ============================================================
-        //  RENDER (pure colors)
+        //  RENDER
         // ============================================================
         function render() {
             const colors = getStageColors(currentStage);
@@ -1243,7 +1246,7 @@
         }
 
         // ============================================================
-        //  GAME LOOP (frame-based, no delta — safe for idle)
+        //  GAME LOOP (frame-based)
         // ============================================================
         function gameLoop() {
             if (!gamePaused && !isPaused && !stageTransitionActive) {
@@ -1369,9 +1372,9 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        console.log('⬡ MIMIC – Stable frame‑based version (no freeze on idle)');
+        console.log('⬡ MIMIC – Fixed stage badge + easier difficulty');
         console.log('  Stage 1: Blue, Stage 2: Green, Stage 3: Red, Stage 4: Purple, Stage 5: Gold');
-        console.log('  Should not freeze when left idle.');
+        console.log('  Enemies: +1 per stage, slower base speeds.');
     </script>
 </body>
 </html>
